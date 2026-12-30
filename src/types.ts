@@ -1,4 +1,12 @@
-export type PageId = 'home' | 'katalog' | 'custom-studio' | 'kenapa-bdgmerch' | 'faq';
+export type PageId =
+  | 'home'
+  | 'katalog'
+  | 'custom-studio'
+  | 'kenapa-bdgmerch'
+  | 'faq'
+  | 'artikel'
+  | 'artikel-detail'
+  | 'tulis-artikel';
 
 export interface SiteConfig {
   brand_name: string;

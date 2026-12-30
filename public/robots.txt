@@ -1,43 +1,37 @@
 # ==============================================================================
-# BDGMERCH — PRODUCTION ROBOTS.TXT
-# Optimized for Googlebot, Bingbot, WhatsApp, and Social Media Crawlers
-# Website: https://bdgmerch.com
+# BDGMERCH (Bandung Merchandise) — PRODUCTION ROBOTS.TXT
+# Optimized for Google, Bing, Gemini, ChatGPT, Perplexity & Social Crawlers
+# Website: https://bdgmerch.com/
 # ==============================================================================
 
 User-agent: *
 Allow: /
-Allow: /assets/
-Allow: /images/
-Allow: /#katalog
-Allow: /#custom-studio
-Allow: /#kenapa-bdgmerch
-Allow: /#faq
-
-# Disallow admin panel queries and internal endpoints
 Disallow: /api/
 Disallow: /admin
-Disallow: /*?secret=*
-Disallow: /*?admin=*
-Disallow: /*?token=*
+Disallow: /tulis-artikel
 
-# Major Crawlers Explicit Optimization
+# Search Engine Crawlers
 User-agent: Googlebot
 Allow: /
-Allow: /*.js$
-Allow: /*.css$
-Allow: /*.png$
-Allow: /*.jpg$
-Allow: /*.jpeg$
-Allow: /*.webp$
-Allow: /*.svg$
 
 User-agent: Googlebot-Image
 Allow: /
-Allow: /assets/
 
 User-agent: Bingbot
 Allow: /
-Crawl-delay: 1
+
+# AI & Generative Search Crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
 
 # Social Media Previews
 User-agent: Twitterbot

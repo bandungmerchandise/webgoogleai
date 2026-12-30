@@ -130,11 +130,23 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => navigateTo('faq')} 
             className={`px-3.5 xl:px-4 py-2 rounded-full border-2 transition-all cursor-pointer ${
               currentPage === 'faq'
-                ? 'bg-[#facc15] text-black border-black shadow-[2px_2px_0px_#000]'
-                : 'bg-transparent border-transparent text-neutral-700 hover:bg-neutral-200/70 hover:text-black'
+                ? 'bg-[#F5FF25] text-[#141414] border-[#141414] shadow-[2px_2px_0px_#141414]'
+                : 'bg-transparent border-transparent text-neutral-700 hover:bg-neutral-200/70 hover:text-[#141414]'
             }`}
           >
             FAQ
+          </button>
+
+          <button 
+            type="button"
+            onClick={() => navigateTo('artikel')} 
+            className={`px-3.5 xl:px-4 py-2 rounded-full border-2 transition-all cursor-pointer ${
+              currentPage === 'artikel' || currentPage === 'artikel-detail'
+                ? 'bg-[#F5FF25] text-[#141414] border-[#141414] shadow-[2px_2px_0px_#141414]'
+                : 'bg-transparent border-transparent text-neutral-700 hover:bg-neutral-200/70 hover:text-[#141414]'
+            }`}
+          >
+            Artikel
           </button>
         </nav>
 
@@ -214,10 +226,20 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={() => { navigateTo('faq'); setMobileMenuOpen(false); }} 
             className={`block w-full text-left py-2.5 px-3.5 rounded-xl border-2 transition-colors ${
-              currentPage === 'faq' ? 'bg-[#facc15] text-black border-black shadow-[2px_2px_0px_#000]' : 'bg-transparent border-transparent text-black hover:bg-neutral-100'
+              currentPage === 'faq' ? 'bg-[#F5FF25] text-[#141414] border-[#141414] shadow-[2px_2px_0px_#141414]' : 'bg-transparent border-transparent text-[#141414] hover:bg-neutral-100'
             }`}
           >
             FAQ (Tanya Jawab)
+          </button>
+
+          <button 
+            type="button"
+            onClick={() => { navigateTo('artikel'); setMobileMenuOpen(false); }} 
+            className={`block w-full text-left py-2.5 px-3.5 rounded-xl border-2 transition-colors ${
+              currentPage === 'artikel' || currentPage === 'artikel-detail' ? 'bg-[#F5FF25] text-[#141414] border-[#141414] shadow-[2px_2px_0px_#141414]' : 'bg-transparent border-transparent text-[#141414] hover:bg-neutral-100'
+            }`}
+          >
+            Artikel &amp; Panduan
           </button>
 
           <div className="pt-3">

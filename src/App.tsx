@@ -65,6 +65,17 @@ import { InstagramPortfolio } from './components/InstagramPortfolio';
 import { PromoBar } from './components/PromoBar';
 import { Header } from './components/Header';
 import { HeroFloatingCards, DEFAULT_FLOATING_CARDS, FloatingCardItem } from './components/HeroFloatingCards';
+import { GeoFaqSection } from './components/GeoFaqSection';
+import { ArticleListPage } from './components/ArticleListPage';
+import { ArticleDetailPage } from './components/ArticleDetailPage';
+import { ArticleEditorPage } from './components/ArticleEditorPage';
+import { getArticleBySlug } from './data/articles';
+import {
+  GeoSummarySection,
+  CoreProductsSpecSection,
+  ClientTrustSection,
+  OrderAndServiceModelSection
+} from './components/GeoSections';
 import { useWhatsApp, cleanWhatsAppNumber, formatDisplayWhatsApp } from './context/WhatsAppContext';
 import {
   PageId,
@@ -75,31 +86,31 @@ import {
   FaqItem,
   PortfolioItem
 } from './types';
-
-const DEFAULT_SITE_CONFIG: SiteConfig = {
-  brand_name: 'BDGMERCH',
-  tagline: 'BANDUNG MERCHANDISE VENDOR',
-  logo_url: '',
-  meta_title: 'BDGMERCH - Vendor Konveksi & Pabrik Custom Merchandise Bandung',
-  meta_description: 'Pabrik & vendor merchandise B2B terpercaya di Bandung. Spesialis gelang karet (wristband), konveksi sablon kaos, hoodie, pouch totebag, pin enamel, lanyard & souvenir kit. Pengerjaan cepat & garansi ganti baru.',
-  meta_keywords: 'Vendor Konveksi Bandung, Pabrik Merchandise Custom, Vendor Gelang Karet Bandung, Sablon Kaos Bandung, Konveksi Kaos Bandung, Wristband Karet Custom, Pouch & Totebag Promosi, Pin Enamel Bandung, Lanyard Custom Bandung, Cetak Merchandise B2B, Seminar Kit Bandung, Vendor Merchandise Event',
-  announcement_enabled: true,
-  announcement_badge: 'PROMO PRODUKSI BULAN INI',
-  announcement_text: 'Free Sampel Bahan & Mockup 3D untuk Order di atas 100 Pcs!',
-  announcement_link_text: 'Klaim Promo',
-  announcement_link_url: '',
-  instagram_handle: '@bdgmerch.id',
-  instagram_url: 'https://www.instagram.com/bdgmerch.id',
-  whatsapp_number: '6281312211161'
-};
-
 import {
   BDGMERCH_CATEGORIES,
   DEFAULT_PORTFOLIO,
   DEFAULT_FAQS,
   DEFAULT_CLIENT_LOGOS,
-  DEFAULT_PRODUCTS
-} from "./data/initialData";
+  DEFAULT_PRODUCTS,
+  OFFICIAL_ENTITY
+} from './data/initialData';
+
+const DEFAULT_SITE_CONFIG: SiteConfig = {
+  brand_name: 'BDGMERCH',
+  tagline: 'BANDUNG MERCHANDISE • SEJAK 2012',
+  logo_url: '',
+  meta_title: OFFICIAL_ENTITY.metaTitle,
+  meta_description: OFFICIAL_ENTITY.metaDescription,
+  meta_keywords: 'bdgmerch, Bandung Merchandise, vendor merchandise custom Bandung, gelang karet custom Bandung, rubber wristband PVC, gantungan kunci karet 3D, pin enamel logam Bandung, kaos custom Cotton Combed Bandung, sablon Plastisol HD',
+  announcement_enabled: true,
+  announcement_badge: 'LAYANAN SEJAK 2012',
+  announcement_text: 'Produksi & Pengiriman Merchandise Custom dari Bandung ke Seluruh Indonesia.',
+  announcement_link_text: 'Konsultasi WA',
+  announcement_link_url: '',
+  instagram_handle: OFFICIAL_ENTITY.instagramHandle,
+  instagram_url: OFFICIAL_ENTITY.instagramUrl,
+  whatsapp_number: OFFICIAL_ENTITY.whatsappDigits
+};
 
 export { BDGMERCH_CATEGORIES };
 
@@ -113,15 +124,29 @@ export default function App() {
     updateWhatsAppNumber
   } = useWhatsApp();
 
-  // Navigation State
-  const [currentPage, setCurrentPage] = useState<PageId>(() => {
-    if (typeof window !== 'undefined') {
-      const hash = window.location.hash.replace('#', '') as PageId;
-      const validPages: PageId[] = ['home', 'katalog', 'custom-studio', 'kenapa-bdgmerch', 'faq'];
-      if (validPages.includes(hash)) return hash;
+  const parseLocation = (): { page: PageId; slug: string | null } => {
+    if (typeof window === 'undefined') return { page: 'home', slug: null };
+    const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (pathname === '/tulis-artikel') {
+      return { page: 'tulis-artikel', slug: null };
     }
-    return 'home';
-  });
+    if (pathname === '/artikel') {
+      return { page: 'artikel', slug: null };
+    }
+    if (pathname.startsWith('/artikel/')) {
+      const slug = decodeURIComponent(pathname.slice('/artikel/'.length));
+      if (slug) return { page: 'artikel-detail', slug };
+      return { page: 'artikel', slug: null };
+    }
+    const hash = window.location.hash.replace('#', '') as PageId;
+    const validPages: PageId[] = ['home', 'katalog', 'custom-studio', 'kenapa-bdgmerch', 'faq'];
+    if (validPages.includes(hash)) return { page: hash, slug: null };
+    return { page: 'home', slug: null };
+  };
+
+  // Navigation State
+  const [currentPage, setCurrentPage] = useState<PageId>(() => parseLocation().page);
+  const [activeArticleSlug, setActiveArticleSlug] = useState<string | null>(() => parseLocation().slug);
 
   // Modal & Mobile Menu State
   const [isPenawaranOpen, setIsPenawaranOpen] = useState(false);
@@ -160,14 +185,14 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  // Faq State (with localStorage fallback & Supabase sync)
+  // Faq State (with localStorage fallback & Supabase sync — v2 defaults to 8 official GEO FAQs)
   const [faqs, setFaqs] = useState<FaqItem[]>(() => {
     if (typeof window !== 'undefined') {
       try {
-        const saved = localStorage.getItem('faqs') || localStorage.getItem('bdgmerch_faqs_v1');
+        const saved = localStorage.getItem('bdgmerch_faqs_v2');
         if (saved !== null) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed) && parsed.length >= 8) {
             return parsed;
           }
         }
@@ -225,7 +250,21 @@ export default function App() {
       try {
         const saved = localStorage.getItem('bdgmerch_site_config_v1');
         if (saved) {
-          return JSON.parse(saved);
+          const parsed = JSON.parse(saved) as SiteConfig;
+          const normalizedHandle =
+            !parsed.instagram_handle || parsed.instagram_handle.includes('bdgmerch.id')
+              ? OFFICIAL_ENTITY.instagramHandle
+              : parsed.instagram_handle;
+          const normalizedUrl =
+            !parsed.instagram_url || parsed.instagram_url.includes('bdgmerch.id')
+              ? OFFICIAL_ENTITY.instagramUrl
+              : parsed.instagram_url;
+          return {
+            ...DEFAULT_SITE_CONFIG,
+            ...parsed,
+            instagram_handle: normalizedHandle,
+            instagram_url: normalizedUrl,
+          };
         }
       } catch (e) {
         console.warn('Error reading site config from localStorage:', e);
@@ -338,22 +377,48 @@ export default function App() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const wristbandLogoInputRef = useRef<HTMLInputElement>(null);
 
-  // Synchronize hash routing
+  // Synchronize clean pathname + hash routing
   useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash.replace('#', '') as PageId;
-      const validPages: PageId[] = ['home', 'katalog', 'custom-studio', 'kenapa-bdgmerch', 'faq'];
-      if (validPages.includes(hash)) {
-        setCurrentPage(hash);
-      }
+    const syncFromLocation = () => {
+      const { page, slug } = parseLocation();
+      setCurrentPage(page);
+      setActiveArticleSlug(slug);
     };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('hashchange', syncFromLocation);
+    window.addEventListener('popstate', syncFromLocation);
+    return () => {
+      window.removeEventListener('hashchange', syncFromLocation);
+      window.removeEventListener('popstate', syncFromLocation);
+    };
   }, []);
 
   const navigateTo = (page: PageId) => {
+    setMobileMenuOpen(false);
+    if (page === 'artikel') {
+      window.history.pushState({}, '', '/artikel');
+      setCurrentPage('artikel');
+      setActiveArticleSlug(null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (page === 'tulis-artikel') {
+      window.history.pushState({}, '', '/tulis-artikel');
+      setCurrentPage('tulis-artikel');
+      setActiveArticleSlug(null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const targetUrl = page === 'home' ? '/' : `/#${page}`;
+    window.history.pushState({}, '', targetUrl);
     setCurrentPage(page);
-    window.location.hash = page === 'home' ? '' : page;
+    setActiveArticleSlug(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openArticle = (slug: string) => {
+    window.history.pushState({}, '', `/artikel/${encodeURIComponent(slug)}`);
+    setCurrentPage('artikel-detail');
+    setActiveArticleSlug(slug);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -512,10 +577,11 @@ export default function App() {
           display_order: Number(item.display_order || item.urutan || 1)
         }));
         mapped.sort((a, b) => (a.display_order || 1) - (b.display_order || 1));
-        setFaqs(mapped);
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('faqs', JSON.stringify(mapped));
-          localStorage.setItem('bdgmerch_faqs_v1', JSON.stringify(mapped));
+        if (mapped.length >= 8) {
+          setFaqs(mapped);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('bdgmerch_faqs_v2', JSON.stringify(mapped));
+          }
         }
       }
     } catch (err: any) {
@@ -560,8 +626,14 @@ export default function App() {
           announcement_text: promoText || DEFAULT_SITE_CONFIG.announcement_text,
           announcement_link_text: promoLinkText || DEFAULT_SITE_CONFIG.announcement_link_text,
           announcement_link_url: promoLinkUrl || DEFAULT_SITE_CONFIG.announcement_link_url,
-          instagram_handle: data.instagram_handle || data.instagramHandle || DEFAULT_SITE_CONFIG.instagram_handle,
-          instagram_url: data.instagram_url || data.instagramUrl || DEFAULT_SITE_CONFIG.instagram_url,
+          instagram_handle:
+            data.instagram_handle?.includes('bdgmerch.id') || data.instagramHandle?.includes('bdgmerch.id')
+              ? OFFICIAL_ENTITY.instagramHandle
+              : (data.instagram_handle || data.instagramHandle || DEFAULT_SITE_CONFIG.instagram_handle),
+          instagram_url:
+            data.instagram_url?.includes('bdgmerch.id') || data.instagramUrl?.includes('bdgmerch.id')
+              ? OFFICIAL_ENTITY.instagramUrl
+              : (data.instagram_url || data.instagramUrl || DEFAULT_SITE_CONFIG.instagram_url),
           whatsapp_number: data.whatsapp_number || data.whatsappNumber || data.wa_number || data.phone || DEFAULT_SITE_CONFIG.whatsapp_number,
         };
         setSiteConfig(mapped);
@@ -633,7 +705,7 @@ export default function App() {
           image_url: item.image_url || item.imageUrl || item.foto_url || item.image || '',
           caption: item.caption || item.deskripsi || item.description || '',
           client_name: item.client_name || item.client || item.customer || '',
-          post_url: item.post_url || item.instagram_url || item.url || 'https://www.instagram.com/bdgmerch.id',
+          post_url: (item.post_url || item.instagram_url || item.url || OFFICIAL_ENTITY.instagramUrl).replace('bdgmerch.id', 'bdgmerch'),
           display_order: Number(item.display_order || item.urutan || 1),
           likes_count: item.likes_count || item.likes || undefined
         })).filter(item => Boolean(item.image_url && item.image_url.trim() !== ''));
@@ -1378,8 +1450,8 @@ export default function App() {
         announcement_text: configForm.announcement_text?.trim() || 'Free Sampel Bahan & Mockup 3D untuk Order di atas 100 Pcs!',
         announcement_link_text: configForm.announcement_link_text?.trim() || 'Klaim Promo',
         announcement_link_url: configForm.announcement_link_url?.trim() || '',
-        instagram_handle: configForm.instagram_handle?.trim() || '@bdgmerch.id',
-        instagram_url: configForm.instagram_url?.trim() || 'https://www.instagram.com/bdgmerch.id',
+        instagram_handle: (configForm.instagram_handle?.trim() || OFFICIAL_ENTITY.instagramHandle).replace('@bdgmerch.id', OFFICIAL_ENTITY.instagramHandle),
+        instagram_url: (configForm.instagram_url?.trim() || OFFICIAL_ENTITY.instagramUrl).replace('bdgmerch.id', 'bdgmerch'),
         whatsapp_number: configForm.whatsapp_number?.trim() || rawWhatsAppNumber || '6281312211161',
       };
 
@@ -1740,20 +1812,23 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#f8f8f8] text-[#000000] font-sans selection:bg-[#facc15] selection:text-black flex flex-col relative overflow-x-hidden">
-      <SEO 
-        title={siteConfig.meta_title} 
-        description={siteConfig.meta_description}
-        keywords={siteConfig.meta_keywords}
-        brandName={siteConfig.brand_name}
-        logoUrl={siteConfig.logo_url}
-        telephone={`+${whatsappNumber}`}
-        instagramUrl={siteConfig.instagram_url}
-        instagramHandle={siteConfig.instagram_handle}
-        products={products}
-        faqs={faqs}
-        currentRoute={currentPage}
-        canonicalUrl="https://bdgmerch.com"
-      />
+      {currentPage !== 'artikel' && currentPage !== 'artikel-detail' && currentPage !== 'tulis-artikel' && (
+        <SEO 
+          title={siteConfig.meta_title || OFFICIAL_ENTITY.metaTitle} 
+          description={siteConfig.meta_description || OFFICIAL_ENTITY.metaDescription}
+          keywords={siteConfig.meta_keywords}
+          brandName={OFFICIAL_ENTITY.brandFullName}
+          logoUrl={siteConfig.logo_url || `${OFFICIAL_ENTITY.websiteUrl}/logo.png`}
+          telephone={OFFICIAL_ENTITY.phoneE164}
+          email={OFFICIAL_ENTITY.email}
+          instagramUrl={siteConfig.instagram_url?.includes('bdgmerch.id') ? OFFICIAL_ENTITY.instagramUrl : (siteConfig.instagram_url || OFFICIAL_ENTITY.instagramUrl)}
+          instagramHandle={siteConfig.instagram_handle?.includes('bdgmerch.id') ? OFFICIAL_ENTITY.instagramHandle : (siteConfig.instagram_handle || OFFICIAL_ENTITY.instagramHandle)}
+          products={products}
+          faqs={faqs}
+          currentRoute={currentPage}
+          canonicalUrl={OFFICIAL_ENTITY.canonicalUrl}
+        />
+      )}
       
       {/* BACKGROUND NEO-BRUTALIST DOT GRID */}
       <div className="fixed inset-0 pointer-events-none dot-pattern opacity-60 z-0" />
@@ -1815,18 +1890,18 @@ export default function App() {
                   </h1>
 
                   {/* SUB-HEADLINE */}
-                  <p className="max-w-[640px] text-base sm:text-lg lg:text-xl text-neutral-700 font-medium leading-relaxed mb-6 relative z-30">
-                    Vendor resmi terpercaya 10+ tahun di Bandung. Pengerjaan cepat untuk Komunitas, Event, dan Korporasi.
+                  <p className="max-w-[660px] text-base sm:text-lg lg:text-xl text-neutral-700 font-medium leading-relaxed mb-6 relative z-30">
+                    {OFFICIAL_ENTITY.tagline} Melayani komunitas, event, kampus, dan korporasi via WhatsApp Business.
                   </p>
 
-                  {/* TRUST BADGE / GOOGLE MAPS SOCIAL PROOF (CLICKABLE ANCHOR TO GOOGLE MAPS CID WITH NEO-BRUTALISM STYLING) */}
+                  {/* TRUST BADGE / GOOGLE MAPS SOCIAL PROOF */}
                   <a
-                    href="https://www.google.com/maps?cid=11647141355523453505"
+                    href={OFFICIAL_ENTITY.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     id="hero-google-maps-review-card"
-                    title="Buka Ulasan Google Maps BDGMERCH di Tab Baru"
-                    className="bg-white border-2 border-black px-4 py-2 rounded-full shadow-[3px_3px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer relative z-30 inline-flex items-center justify-center gap-3 mb-8 mx-auto group select-none"
+                    title="Buka Ulasan Google Maps bdgmerch (Bandung Merchandise) di Tab Baru"
+                    className="bg-white border-2 border-[#141414] px-4 py-2 rounded-full shadow-[3px_3px_0px_#141414] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0px_#141414] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer relative z-30 inline-flex items-center justify-center gap-3 mb-8 mx-auto group select-none"
                   >
                     <div className="flex -space-x-2">
                       {[
@@ -1908,7 +1983,7 @@ export default function App() {
               <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-black uppercase tracking-widest text-neutral-600 whitespace-nowrap">
-                    DIPERCAYA OLEH 500+ PERUSAHAAN & KOMUNITAS:
+                    KLIEN YANG PERNAH DILAYANI:
                   </span>
                   {isAdminLoggedIn && (
                     <button
@@ -1970,17 +2045,43 @@ export default function App() {
             </section>
 
             {/* ========================================================= */}
+            {/* GEO SUMMARY: RINGKASAN SINGKAT / MENGAPA BDGMERCH */}
+            {/* ========================================================= */}
+            <GeoSummarySection />
+
+            {/* ========================================================= */}
+            {/* GEO STRUCTURED SPECS: 4 PRODUK UTAMA */}
+            {/* ========================================================= */}
+            <CoreProductsSpecSection
+              onSelectCategory={(catId) => {
+                setCatalogFilter(catId);
+                navigateTo('katalog');
+              }}
+              getWhatsAppUrl={getDirectWhatsAppUrl}
+            />
+
+            {/* ========================================================= */}
+            {/* GEO TRUST: DAFTAR KLIEN & KONTEKS LAYANAN */}
+            {/* ========================================================= */}
+            <ClientTrustSection />
+
+            {/* ========================================================= */}
             {/* INSTAGRAM PORTFOLIO & SOCIAL PROOF SECTION */}
             {/* ========================================================= */}
             <InstagramPortfolio
               items={portfolioItems}
-              instagramHandle={siteConfig.instagram_handle || '@bdgmerch.id'}
-              instagramUrl={siteConfig.instagram_url || 'https://www.instagram.com/bdgmerch.id'}
+              instagramHandle={siteConfig.instagram_handle?.includes('bdgmerch.id') ? OFFICIAL_ENTITY.instagramHandle : (siteConfig.instagram_handle || OFFICIAL_ENTITY.instagramHandle)}
+              instagramUrl={siteConfig.instagram_url?.includes('bdgmerch.id') ? OFFICIAL_ENTITY.instagramUrl : (siteConfig.instagram_url || OFFICIAL_ENTITY.instagramUrl)}
             />
+
+            {/* ========================================================= */}
+            {/* CARA PESAN & ATURAN MODEL LAYANAN */}
+            {/* ========================================================= */}
+            <OrderAndServiceModelSection getWhatsAppUrl={getDirectWhatsAppUrl} />
 
             {/* BANNER CTA: CUSTOM STUDIO PREVIEW */}
             <section className="max-w-7xl mx-auto px-6 sm:px-10 my-12 mb-16">
-              <div className="bg-black text-white rounded-3xl p-8 sm:p-12 border-2 border-black shadow-[8px_8px_0px_#000] relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
+              <div className="bg-[#141414] text-white rounded-3xl p-8 sm:p-12 border-2 border-[#141414] shadow-[8px_8px_0px_#141414] relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
                 <div className="max-w-xl z-10">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#facc15] text-black text-xs font-black uppercase mb-4">
                     <Sparkles className="w-3.5 h-3.5" />
@@ -2010,6 +2111,18 @@ export default function App() {
                 </div>
               </div>
             </section>
+
+            {/* ========================================================= */}
+            {/* FAQ INTERAKTIF (8 PERTANYAAN, SELALU DI DOM UNTUK CRAWLER AI) */}
+            {/* ========================================================= */}
+            <GeoFaqSection
+              faqs={faqs}
+              openIndex={openFaqIndex}
+              onToggle={(idx) => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
+              whatsappUrl={getDirectWhatsAppUrl('Halo bdgmerch, saya ada pertanyaan seputar pemesanan merchandise custom.')}
+              headingLevel="h2"
+              sectionId="faq"
+            />
 
           </div>
         )}
@@ -3095,7 +3208,7 @@ export default function App() {
                 Kenapa Memilih BDGMERCH?
               </h1>
               <p className="text-neutral-600 text-sm sm:text-base font-medium mt-2">
-                10+ Tahun Menjadi Mitra Terpercaya Ratusan Perusahaan, Event Organizer, Brand Distro, dan Komunitas se-Indonesia.
+                Sejak 2012 melayani produksi dan pengiriman merchandise custom dari Bandung ke seluruh Indonesia untuk komunitas, event, kampus, dan korporasi.
               </p>
             </div>
 
@@ -3391,184 +3504,212 @@ export default function App() {
         )}
 
         {/* ------------------------------------------------------------- */}
-        {/* PAGE 5: FAQ (TANYA JAWAB DARI SUPABASE) */}
+        {/* PAGE 5: FAQ (8 PERTANYAAN FAKTUAL GEO, SELALU DI DOM) */}
         {/* ------------------------------------------------------------- */}
         {currentPage === 'faq' && (
-          <div className="py-12 max-w-4xl mx-auto px-6 sm:px-10 animate-fadeIn">
-            
-            <div className="text-center mb-12">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black text-[#facc15] text-xs font-black uppercase tracking-wider mb-3">
-                Pertanyaan Umum
-              </div>
-              <h1 className="text-4xl sm:text-6xl font-black uppercase tracking-tight text-black">
-                Frequently Asked Questions
-              </h1>
-              <p className="text-neutral-600 text-sm sm:text-base font-medium mt-2">
-                Segala hal yang perlu Anda ketahui tentang minimum order, lama pengerjaan, dan alur pemesanan di BDGMERCH.
-              </p>
-            </div>
-
-            {/* Accordion List from dynamic faqs state */}
-            <div className="space-y-4 mb-12">
-              {faqs.map((faq, idx) => {
-                const isOpen = openFaqIndex === idx;
-                return (
-                  <div 
-                    key={faq.id || idx}
-                    className="bg-white border-2 border-black rounded-2xl overflow-hidden shadow-[4px_4px_0px_#000] transition-all"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                      className="w-full p-5 text-left font-black text-sm sm:text-base flex items-center justify-between gap-4 cursor-pointer hover:bg-neutral-50 transition-colors"
-                    >
-                      <span className="text-black uppercase">{faq.question}</span>
-                      <ChevronDown className={`w-5 h-5 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-black' : 'text-neutral-400'}`} />
-                    </button>
-                    {isOpen && (
-                      <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-neutral-700 font-medium leading-relaxed border-t border-neutral-100 bg-neutral-50/50">
-                        {faq.answer}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Need more help card */}
-            <div className="bg-black text-white rounded-3xl p-8 border-2 border-black text-center shadow-[6px_6px_0px_#facc15]">
-              <h3 className="text-2xl font-black uppercase mb-2">Masih Ada Pertanyaan Lain?</h3>
-              <p className="text-xs sm:text-sm text-neutral-300 font-medium mb-6">
-                Customer Service kami siap melayani dan menjawab kebutuhan spesifik Anda setiap hari (08.00 - 21.00 WIB).
-              </p>
-              <a
-                href={getDirectWhatsAppUrl("Halo BDGMERCH, saya ada pertanyaan seputar order merchandise.")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-[#facc15] text-black font-black px-8 py-3.5 rounded-full border-2 border-black shadow-[3px_3px_0px_#fff] hover:translate-y-0.5 transition-all text-xs uppercase inline-flex items-center gap-2"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>CHAT WHATSAPP KE {displayWhatsAppNumber}</span>
-              </a>
-            </div>
-
+          <div className="animate-fadeIn">
+            <GeoFaqSection
+              faqs={faqs}
+              openIndex={openFaqIndex}
+              onToggle={(idx) => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
+              whatsappUrl={getDirectWhatsAppUrl('Halo bdgmerch, saya ada pertanyaan seputar pemesanan merchandise custom.')}
+              headingLevel="h1"
+              sectionId="faq-page"
+            />
           </div>
+        )}
+
+        {/* ------------------------------------------------------------- */}
+        {/* PAGE 6: INDEKS ARTIKEL (/artikel) */}
+        {/* ------------------------------------------------------------- */}
+        {currentPage === 'artikel' && (
+          <ArticleListPage
+            onOpenArticle={openArticle}
+            onGoHome={() => navigateTo('home')}
+          />
+        )}
+
+        {/* ------------------------------------------------------------- */}
+        {/* PAGE 7: DETAIL ARTIKEL (/artikel/:slug) */}
+        {/* ------------------------------------------------------------- */}
+        {currentPage === 'artikel-detail' && (() => {
+          const found = activeArticleSlug ? getArticleBySlug(activeArticleSlug) : undefined;
+          if (!found) {
+            return (
+              <div className="py-20 max-w-2xl mx-auto px-6 text-center animate-fadeIn">
+                <div className="bg-white border-2 border-[#141414] rounded-3xl p-8 shadow-[6px_6px_0px_#141414]">
+                  <h1 className="text-2xl sm:text-3xl font-black text-[#141414] mb-2">
+                    Artikel Tidak Ditemukan
+                  </h1>
+                  <p className="text-sm text-neutral-700 font-medium mb-6">
+                    Maaf, artikel yang Anda cari tidak tersedia atau alamat URL telah berubah.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('artikel')}
+                    className="bg-[#F5FF25] text-[#141414] border-2 border-[#141414] rounded-full px-6 py-2.5 text-xs font-black uppercase cursor-pointer"
+                  >
+                    Lihat Semua Artikel
+                  </button>
+                </div>
+              </div>
+            );
+          }
+          return (
+            <ArticleDetailPage
+              article={found}
+              onGoHome={() => navigateTo('home')}
+              onGoList={() => navigateTo('artikel')}
+              onOpenArticle={openArticle}
+              onOpenCatalog={(catId) => {
+                setCatalogFilter(catId || 'all');
+                navigateTo('katalog');
+              }}
+              getWhatsAppUrl={getDirectWhatsAppUrl}
+            />
+          );
+        })()}
+
+        {/* ------------------------------------------------------------- */}
+        {/* PAGE 8: UTILITY INTERNAL TULIS ARTIKEL (/tulis-artikel, noindex) */}
+        {/* ------------------------------------------------------------- */}
+        {currentPage === 'tulis-artikel' && (
+          <ArticleEditorPage getWhatsAppUrl={getDirectWhatsAppUrl} />
         )}
 
       </main>
 
       {/* ========================================================================= */}
-      {/* FOOTER */}
+      {/* FOOTER / KONTAK RESMI (NAP 100% KONSISTEN) */}
       {/* ========================================================================= */}
-      <footer className="bg-black text-white border-t-2 border-black pt-16 pb-12 mt-20 relative z-10">
+      <footer id="kontak" className="bg-[#141414] text-white border-t-2 border-[#141414] pt-16 pb-12 mt-20 relative z-10">
         <div className="max-w-7xl mx-auto px-6 sm:px-10">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-neutral-800">
             
-            {/* Col 1: Brand Info */}
+            {/* Col 1: Brand & Official NAP Info */}
             <div className="md:col-span-2 space-y-4">
               <div className="flex items-center gap-2">
-                <span className="text-2xl font-black tracking-tight text-white">BDGMERCH</span>
-                <span className="w-2.5 h-2.5 bg-[#facc15] rounded-full inline-block"></span>
+                <span className="text-2xl font-black tracking-tight text-white">bdgmerch</span>
+                <span className="w-2.5 h-2.5 bg-[#F5FF25] rounded-full inline-block" aria-hidden="true"></span>
+                <span className="text-xs font-bold text-neutral-400">(Bandung Merchandise)</span>
               </div>
-              <p className="text-xs text-neutral-400 font-medium max-w-md leading-relaxed">
-                Vendor resmi merchandise B2B & apparel custom terpercaya 10+ tahun di Bandung. Melayani pengadaan untuk Komunitas, Event Organizer, Universitas, dan Korporasi di seluruh Indonesia.
+              <p className="text-xs sm:text-sm text-neutral-300 font-medium max-w-lg leading-relaxed">
+                {OFFICIAL_ENTITY.tagline}
               </p>
-              <div className="text-xs text-neutral-300 font-bold space-y-2 pt-1">
+
+              <address className="not-italic text-xs text-neutral-200 font-medium space-y-2.5 pt-1">
                 <p className="leading-relaxed">
-                  <span className="text-white font-black">📍 Workshop & Office:</span> Jl. Buana Sari VI No.11, Kujangsari, Kec. Bandung Kidul, Kota Bandung, Jawa Barat 40267
+                  <span className="text-[#F5FF25] font-black">Alamat:</span> {OFFICIAL_ENTITY.fullAddress}
                 </p>
-                <p className="text-neutral-400">
-                  <span className="text-neutral-300 font-black">⏰ Jam Operasional:</span> Senin – Jumat (09.00 – 17.00 WIB) | Sabtu (09.00 – 15.00 WIB)
+                <p className="leading-relaxed">
+                  <span className="text-[#F5FF25] font-black">Jam Operasional:</span> {OFFICIAL_ENTITY.operatingHoursText}
+                </p>
+                <p className="leading-relaxed text-neutral-300 bg-neutral-900 border border-neutral-700 rounded-xl p-3">
+                  <span className="text-[#F5FF25] font-black block mb-0.5">Aturan Model Layanan:</span>
+                  {OFFICIAL_ENTITY.serviceModelRule}
                 </p>
                 <p>
-                  <span className="text-neutral-300 font-black">📱 WhatsApp:</span>{' '}
+                  <span className="text-[#F5FF25] font-black">WhatsApp / Telepon:</span>{' '}
                   <a 
-                    href={`https://wa.me/${whatsappNumber}`} 
+                    href={OFFICIAL_ENTITY.whatsappUrl} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-[#facc15] hover:underline font-black bg-[#facc15]/10 px-2 py-0.5 rounded border border-[#facc15]/30 inline-block"
+                    className="text-[#F5FF25] hover:underline font-black bg-[#F5FF25]/10 px-2 py-0.5 rounded border border-[#F5FF25]/30 inline-block"
                   >
-                    {displayWhatsAppNumber}
+                    {OFFICIAL_ENTITY.phoneDisplay}
                   </a>
                 </p>
                 <p>
-                  <span className="text-neutral-300 font-black">📸 Instagram:</span>{' '}
+                  <span className="text-[#F5FF25] font-black">Email:</span>{' '}
                   <a 
-                    href={siteConfig.instagram_url || 'https://www.instagram.com/bdgmerch.id'} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-[#facc15] hover:underline font-black bg-[#facc15]/10 px-2 py-0.5 rounded border border-[#facc15]/30 inline-block"
+                    href={`mailto:${OFFICIAL_ENTITY.email}`}
+                    className="text-white hover:text-[#F5FF25] hover:underline font-bold"
                   >
-                    {siteConfig.instagram_handle || '@bdgmerch.id'}
+                    {OFFICIAL_ENTITY.email}
                   </a>
                 </p>
                 <p>
-                  <span className="text-neutral-300 font-black">🌐 Domain:</span>{' '}
-                  <span className="text-white font-black tracking-wider">WWW.BDGMERCH.COM</span>
+                  <span className="text-[#F5FF25] font-black">Instagram:</span>{' '}
+                  <a 
+                    href={OFFICIAL_ENTITY.instagramUrl} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-[#F5FF25] hover:underline font-black bg-[#F5FF25]/10 px-2 py-0.5 rounded border border-[#F5FF25]/30 inline-block"
+                  >
+                    {OFFICIAL_ENTITY.instagramHandle}
+                  </a>
+                </p>
+                <p>
+                  <span className="text-[#F5FF25] font-black">Website:</span>{' '}
+                  <a href={OFFICIAL_ENTITY.canonicalUrl} className="text-white hover:text-[#F5FF25] font-bold hover:underline">
+                    {OFFICIAL_ENTITY.websiteUrl}
+                  </a>
+                </p>
+                <p className="text-neutral-300">
+                  <span className="text-[#F5FF25] font-black">Rating Google Maps:</span> {OFFICIAL_ENTITY.ratingValue}/5.0 dari {OFFICIAL_ENTITY.reviewCount}+ ulasan pelanggan terverifikasi
                 </p>
 
                 {/* Google Maps Button */}
                 <div className="pt-2">
                   <a
-                    href="https://maps.google.com/?cid=11647141355523453505"
+                    href={OFFICIAL_ENTITY.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#facc15] text-black font-black text-xs border-2 border-black shadow-[3px_3px_0px_#fff] hover:translate-y-0.5 hover:shadow-[1px_1px_0px_#fff] transition-all cursor-pointer group"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5FF25] text-[#141414] font-black text-xs border-2 border-[#141414] shadow-[3px_3px_0px_#fff] hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer group"
                   >
-                    <span>📍 Lihat Lokasi di Google Maps</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-black stroke-[3] group-hover:translate-x-0.5 transition-transform" />
+                    <span>Lihat Lokasi di Google Maps</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-[#141414] stroke-[3] group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                   </a>
                 </div>
-              </div>
+              </address>
             </div>
 
             {/* Col 2: Navigation Links */}
             <div>
-              <h4 className="text-xs font-black uppercase text-[#facc15] tracking-widest mb-4">Navigasi Halaman</h4>
+              <h3 className="text-xs font-black uppercase text-[#F5FF25] tracking-widest mb-4">Navigasi Halaman</h3>
               <ul className="space-y-2 text-xs font-bold text-neutral-300">
-                <li><button onClick={() => navigateTo('home')} className="hover:text-[#facc15] transition-colors cursor-pointer">Beranda</button></li>
-                <li><button onClick={() => navigateTo('katalog')} className="hover:text-[#facc15] transition-colors cursor-pointer">Katalog Produk</button></li>
-                <li><button onClick={() => navigateTo('custom-studio')} className="hover:text-[#facc15] transition-colors cursor-pointer">Custom Studio (Live Mockup)</button></li>
-                <li><button onClick={() => navigateTo('kenapa-bdgmerch')} className="hover:text-[#facc15] transition-colors cursor-pointer">Kenapa BDGMERCH</button></li>
-                <li><button onClick={() => navigateTo('faq')} className="hover:text-[#facc15] transition-colors cursor-pointer">FAQ & Bantuan</button></li>
+                <li><button type="button" onClick={() => navigateTo('home')} className="hover:text-[#F5FF25] transition-colors cursor-pointer">Beranda</button></li>
+                <li><button type="button" onClick={() => navigateTo('katalog')} className="hover:text-[#F5FF25] transition-colors cursor-pointer">Katalog Produk</button></li>
+                <li><button type="button" onClick={() => navigateTo('custom-studio')} className="hover:text-[#F5FF25] transition-colors cursor-pointer">Live Mockup Studio</button></li>
+                <li><button type="button" onClick={() => navigateTo('kenapa-bdgmerch')} className="hover:text-[#F5FF25] transition-colors cursor-pointer">Kenapa bdgmerch</button></li>
+                <li><button type="button" onClick={() => navigateTo('faq')} className="hover:text-[#F5FF25] transition-colors cursor-pointer">FAQ &amp; Bantuan</button></li>
+                <li><a href="/artikel" onClick={(e) => { e.preventDefault(); navigateTo('artikel'); }} className="hover:text-[#F5FF25] transition-colors cursor-pointer">Artikel &amp; Panduan</a></li>
               </ul>
             </div>
 
-            {/* Col 3: Produk Unggulan */}
+            {/* Col 3: 4 Produk Utama */}
             <div>
-              <h4 className="text-xs font-black uppercase text-[#facc15] tracking-widest mb-4">Produk Utama</h4>
+              <h3 className="text-xs font-black uppercase text-[#F5FF25] tracking-widest mb-4">4 Produk Utama</h3>
               <ul className="space-y-2 text-xs font-bold text-neutral-300">
-                <li>Kaos Cotton Combed 24s/30s</li>
-                <li>Gelang Karet (Rubber Wristband)</li>
-                <li>Gantungan Kunci Karet 3D</li>
-                <li>Hoodie & Crewneck Fleece</li>
-                <li>Enamel Pin Logam Cor</li>
-                <li>Tali Lanyard Printing HD</li>
+                <li>Gelang Karet / Rubber Wristband PVC</li>
+                <li>Gantungan Kunci Karet 3D (Die-Cut)</li>
+                <li>Pin Enamel Logam (Hard &amp; Soft)</li>
+                <li>Kaos &amp; Custom Apparel (Combed 24s/30s)</li>
               </ul>
             </div>
 
           </div>
 
           {/* Bottom copyright */}
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-500 font-bold gap-4">
-            <p className="flex items-center gap-1.5">
-              <span>© {new Date().getFullYear()} BDGMERCH</span>
+          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-400 font-bold gap-4">
+            <p className="flex items-center gap-1.5 flex-wrap">
+              <span>© {new Date().getFullYear()} bdgmerch (Bandung Merchandise)</span>
               {/* INTERACTIVE SECRET DOT */}
               <button
                 onClick={handleSecretDotClick}
                 type="button"
-                className="w-3.5 h-3.5 rounded-full bg-[#facc15] border border-black inline-flex items-center justify-center hover:scale-150 active:scale-95 transition-all cursor-pointer shadow-[1px_1px_0px_#000] focus:outline-none"
-                title="Admin System BDGMERCH"
+                className="w-3.5 h-3.5 rounded-full bg-[#F5FF25] border border-[#141414] inline-flex items-center justify-center hover:scale-150 active:scale-95 transition-all cursor-pointer shadow-[1px_1px_0px_#000] focus:outline-none"
+                title="Admin System bdgmerch"
                 aria-label="Admin Access"
               >
-                <span className="w-1 h-1 bg-black rounded-full pointer-events-none"></span>
+                <span className="w-1 h-1 bg-[#141414] rounded-full pointer-events-none"></span>
               </button>
-              <span>(WWW.BDGMERCH.COM). All Rights Reserved.</span>
+              <span>bdgmerch.com</span>
             </p>
             <p className="flex items-center gap-2">
-              <span>Bandung, Indonesia</span>
+              <span>Bandung, Jawa Barat, Indonesia</span>
               <span>•</span>
-              <span className="text-[#facc15]">Garansi Kualitas 100%</span>
+              <span className="text-[#F5FF25]">Garansi Ganti Baru 100%</span>
             </p>
           </div>
         </div>
@@ -4696,8 +4837,8 @@ export default function App() {
                         </label>
                         <input
                           type="text"
-                          placeholder="Contoh: @bdgmerch.id atau @bdgmerch"
-                          value={configForm.instagram_handle ?? '@bdgmerch.id'}
+                          placeholder="Contoh: @bdgmerch"
+                          value={configForm.instagram_handle ?? '@bdgmerch'}
                           onChange={(e) => setConfigForm({ ...configForm, instagram_handle: e.target.value })}
                           className="w-full px-3.5 py-2.5 rounded-xl border-2 border-black bg-neutral-50 text-xs font-bold focus:bg-white focus:outline-none"
                         />
@@ -4713,8 +4854,8 @@ export default function App() {
                         </label>
                         <input
                           type="url"
-                          placeholder="https://www.instagram.com/bdgmerch.id"
-                          value={configForm.instagram_url ?? 'https://www.instagram.com/bdgmerch.id'}
+                          placeholder="https://www.instagram.com/bdgmerch/"
+                          value={configForm.instagram_url ?? 'https://www.instagram.com/bdgmerch/'}
                           onChange={(e) => setConfigForm({ ...configForm, instagram_url: e.target.value })}
                           className="w-full px-3.5 py-2.5 rounded-xl border-2 border-black bg-neutral-50 text-xs font-bold focus:bg-white focus:outline-none"
                         />
@@ -4844,10 +4985,10 @@ export default function App() {
                         </div>
                         <div className="text-left">
                           <span className="text-xs font-black uppercase text-black block leading-tight">
-                            {configForm.instagram_handle || '@bdgmerch.id'}
+                            {configForm.instagram_handle || '@bdgmerch'}
                           </span>
                           <span className="text-[10px] font-bold text-neutral-800 block truncate max-w-[200px]">
-                            {configForm.instagram_url || 'https://www.instagram.com/bdgmerch.id'}
+                            {configForm.instagram_url || 'https://www.instagram.com/bdgmerch/'}
                           </span>
                         </div>
                       </div>
@@ -4982,18 +5123,18 @@ export default function App() {
                         <span>bandung-merchandise</span>
                       </div>
                       <div className="text-[#1a0dab] text-sm font-semibold hover:underline cursor-pointer truncate">
-                        {configForm.meta_title || 'BDGMERCH - Vendor Konveksi & Pabrik Custom Merchandise Bandung'}
+                        {configForm.meta_title || OFFICIAL_ENTITY.metaTitle}
                       </div>
                       <div className="flex items-center gap-1 text-[10px] text-neutral-700 my-1 font-bold">
                         <span className="text-amber-500">★★★★★</span>
-                        <span>Rating: 4.8</span>
+                        <span>Rating: {OFFICIAL_ENTITY.ratingValue}</span>
                         <span>•</span>
-                        <span>48 ulasan</span>
+                        <span>{OFFICIAL_ENTITY.reviewCount}+ ulasan</span>
                         <span>•</span>
-                        <span className="text-emerald-700 font-black">Tersedia</span>
+                        <span className="text-emerald-700 font-black">Sejak 2012</span>
                       </div>
                       <div className="text-[#4d5156] text-[11px] leading-snug line-clamp-3">
-                        {configForm.meta_description || 'Pabrik & Vendor merchandise B2B resmi terpercaya di Bandung. Spesialis Gelang Karet (Wristband), Sablon Kaos Combed, Hoodie, Pin Enamel, Totebag & Souvenir Kit.'}
+                        {configForm.meta_description || OFFICIAL_ENTITY.metaDescription}
                       </div>
                     </div>
                   </div>
@@ -5008,7 +5149,7 @@ export default function App() {
                       <div className="h-28 bg-neutral-200 relative overflow-hidden">
                         <img 
                           src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&auto=format&fit=crop&q=80" 
-                          alt="OpenGraph Preview"
+                          alt="Pratinjau OpenGraph bdgmerch (Bandung Merchandise)"
                           className="w-full h-full object-cover"
                         />
                         <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
@@ -5017,12 +5158,12 @@ export default function App() {
                       </div>
                       <div className="p-2.5 space-y-1">
                         <p className="font-bold text-xs text-black line-clamp-1 leading-tight">
-                          {configForm.meta_title || 'BDGMERCH - Vendor Konveksi Bandung'}
+                          {configForm.meta_title || OFFICIAL_ENTITY.metaTitle}
                         </p>
                         <p className="text-[10px] text-neutral-600 line-clamp-2 leading-tight">
-                          {configForm.meta_description || 'Vendor merchandise B2B resmi terpercaya di Bandung. Sablon Kaos, Gelang Karet, Pin, dan Jaket.'}
+                          {configForm.meta_description || OFFICIAL_ENTITY.metaDescription}
                         </p>
-                        <span className="text-[9px] text-neutral-400 font-mono block">https://bdgmerch.com</span>
+                        <span className="text-[9px] text-neutral-400 font-mono block">https://bdgmerch.com/</span>
                       </div>
                     </div>
                   </div>
