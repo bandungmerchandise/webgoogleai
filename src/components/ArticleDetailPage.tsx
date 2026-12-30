@@ -18,6 +18,7 @@ import {
   getRelatedArticles
 } from '../data/articles';
 import { OFFICIAL_ENTITY } from '../data/initialData';
+import { ArticleCoverCard } from './ArticleCoverCard';
 
 interface ArticleDetailPageProps {
   article: ArticleItem;
@@ -41,6 +42,12 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const related = isPreview ? [] : getRelatedArticles(article, 3);
   const canonicalUrl = `${OFFICIAL_ENTITY.websiteUrl}/artikel/${article.slug}`;
+  const rawCover = (article.coverImage || '').trim();
+  const absoluteCoverImage = rawCover
+    ? rawCover.startsWith('http://') || rawCover.startsWith('https://')
+      ? rawCover
+      : `${OFFICIAL_ENTITY.websiteUrl}${rawCover.startsWith('/') ? '' : '/'}${rawCover}`
+    : undefined;
 
   const articleSchema = {
     '@type': ['Article', 'BlogPosting'],
@@ -51,11 +58,12 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
     },
     headline: article.title,
     description: article.excerpt,
-    image: article.coverImage,
+    ...(absoluteCoverImage ? { image: absoluteCoverImage } : {}),
     datePublished: article.publishedAt,
     dateModified: article.updatedAt || article.publishedAt,
     inLanguage: 'id-ID',
     articleSection: article.category,
+    ...(article.tags && article.tags.length > 0 ? { keywords: article.tags.join(', ') } : {}),
     author: {
       '@type': 'Organization',
       name: OFFICIAL_ENTITY.brandFullName,
@@ -117,13 +125,13 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
           <meta property="og:title" content={article.title} />
           <meta property="og:description" content={article.excerpt} />
           <meta property="og:url" content={canonicalUrl} />
-          <meta property="og:image" content={article.coverImage} />
-          <meta property="og:image:alt" content={article.coverAlt} />
-          <meta name="twitter:card" content="summary_large_image" />
+          {absoluteCoverImage && <meta property="og:image" content={absoluteCoverImage} />}
+          {absoluteCoverImage && <meta property="og:image:alt" content={article.coverAlt} />}
+          <meta name="twitter:card" content={absoluteCoverImage ? 'summary_large_image' : 'summary'} />
           <meta name="twitter:site" content={OFFICIAL_ENTITY.instagramHandle} />
           <meta name="twitter:title" content={article.title} />
           <meta name="twitter:description" content={article.excerpt} />
-          <meta name="twitter:image" content={article.coverImage} />
+          {absoluteCoverImage && <meta name="twitter:image" content={absoluteCoverImage} />}
           <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
         </Helmet>
       )}
@@ -162,10 +170,18 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
       <article className="bg-white border-2 border-[#141414] rounded-3xl overflow-hidden shadow-[8px_8px_0px_#141414]">
         {/* Header */}
         <header className="p-6 sm:p-10 pb-5">
-          <div className="flex flex-wrap items-center gap-2.5 mb-4">
+          <div className="flex flex-wrap items-center gap-2 mb-4">
             <span className="text-[11px] font-black uppercase tracking-wider bg-[#F5FF25] text-[#141414] px-3 py-1 rounded-full border-2 border-[#141414]">
               {article.category}
             </span>
+            {article.tags?.map((tag) => (
+              <span
+                key={tag}
+                className="text-[11px] font-bold bg-neutral-100 text-neutral-700 px-2.5 py-1 rounded-full border border-[#141414]/25"
+              >
+                {tag}
+              </span>
+            ))}
             {article.relatedProduct && (
               <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-neutral-100 text-[#141414] px-3 py-1 rounded-full border border-[#141414]/30">
                 <Tag className="w-3 h-3" aria-hidden="true" />
@@ -218,18 +234,21 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
           </section>
         </div>
 
-        {/* Cover Image */}
-        {article.coverImage && (
-          <div className="px-6 sm:px-10 mb-8">
-            <figure className="aspect-[16/9] rounded-2xl overflow-hidden border-2 border-[#141414] bg-[#141414]">
-              <img
-                src={article.coverImage}
-                alt={article.coverAlt || article.title}
-                className="w-full h-full object-cover"
-              />
-            </figure>
-          </div>
-        )}
+        {/* Cover Graphic Card / Real Production Photo */}
+        <div className="px-6 sm:px-10 mb-8">
+          <figure className="aspect-[16/9] rounded-2xl overflow-hidden border-2 border-[#141414] bg-[#141414]">
+            <ArticleCoverCard
+              title={article.title}
+              coverTitle={article.coverTitle}
+              category={article.category}
+              coverImage={article.coverImage}
+              coverAlt={article.coverAlt || `${article.category} — ${article.title} oleh bdgmerch Bandung`}
+              tags={article.tags}
+              variant="hero"
+              loading="eager"
+            />
+          </figure>
+        </div>
 
         <div className="px-6 sm:px-10 pb-8 sm:pb-10 space-y-8">
           {/* BLOK 2 & 3: Tabel spesifikasi + H2 pertanyaan nyata calon pembeli */}

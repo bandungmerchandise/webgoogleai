@@ -55,19 +55,30 @@ const CATALOG_OPTIONS: { value: ArticleItem['relatedCatalogCategory']; label: st
   { value: 'all', label: 'Semua Katalog Produk' }
 ];
 
+const CATEGORY_DEFAULTS: Record<
+  ArticleCategory,
+  { relatedProduct: string; relatedCatalogCategory: ArticleItem['relatedCatalogCategory'] }
+> = {
+  'Gelang Karet': { relatedProduct: 'Gelang Karet / Rubber Wristband PVC', relatedCatalogCategory: 'rubber' },
+  'Gantungan Kunci Karet': { relatedProduct: 'Gantungan Kunci Karet 3D', relatedCatalogCategory: 'rubber' },
+  'Pin Enamel': { relatedProduct: 'Pin Enamel Logam', relatedCatalogCategory: 'accessories' },
+  'Kaos & Apparel': { relatedProduct: 'Kaos & Custom Apparel', relatedCatalogCategory: 'apparel' },
+  'Event & Korporasi': { relatedProduct: 'Paket Merchandise Event & Korporasi', relatedCatalogCategory: 'packaging' }
+};
+
 export const ArticleEditorPage: React.FC<ArticleEditorPageProps> = ({ getWhatsAppUrl }) => {
   const today = new Date().toISOString().slice(0, 10);
 
   const [title, setTitle] = useState('');
+  const [coverTitle, setCoverTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [autoSlug, setAutoSlug] = useState(true);
-  const [category, setCategory] = useState<ArticleCategory>('Panduan Produk');
+  const [category, setCategory] = useState<ArticleCategory>('Gelang Karet');
+  const [tagsText, setTagsText] = useState('');
   const [publishedAt, setPublishedAt] = useState(today);
   const [updatedAt, setUpdatedAt] = useState(today);
   const [readTime, setReadTime] = useState('4 menit baca');
-  const [coverImage, setCoverImage] = useState(
-    'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=1200&auto=format&fit=crop&q=80'
-  );
+  const [coverImage, setCoverImage] = useState('');
   const [coverAlt, setCoverAlt] = useState('');
   const [excerpt, setExcerpt] = useState('');
   const [tldr, setTldr] = useState('');
@@ -75,9 +86,9 @@ export const ArticleEditorPage: React.FC<ArticleEditorPageProps> = ({ getWhatsAp
   const [photoLabel, setPhotoLabel] = useState('');
   const [photoAlt, setPhotoAlt] = useState('');
   const [photoUrl, setPhotoUrl] = useState('');
-  const [relatedProduct, setRelatedProduct] = useState('Kaos & Custom Apparel');
+  const [relatedProduct, setRelatedProduct] = useState('Gelang Karet / Rubber Wristband PVC');
   const [relatedCatalogCategory, setRelatedCatalogCategory] =
-    useState<ArticleItem['relatedCatalogCategory']>('apparel');
+    useState<ArticleItem['relatedCatalogCategory']>('rubber');
   const [relatedSlugsText, setRelatedSlugsText] = useState('');
   const [sections, setSections] = useState<EditableSection[]>([
     {
@@ -100,6 +111,15 @@ export const ArticleEditorPage: React.FC<ArticleEditorPageProps> = ({ getWhatsAp
   const handleTitleChange = (val: string) => {
     setTitle(val);
     if (autoSlug) setSlug(slugify(val));
+  };
+
+  const handleCategoryChange = (nextCategory: ArticleCategory) => {
+    setCategory(nextCategory);
+    const defaults = CATEGORY_DEFAULTS[nextCategory];
+    if (defaults) {
+      setRelatedProduct(defaults.relatedProduct);
+      setRelatedCatalogCategory(defaults.relatedCatalogCategory);
+    }
   };
 
   const builtArticle: ArticleItem = useMemo(() => {
@@ -145,23 +165,31 @@ export const ArticleEditorPage: React.FC<ArticleEditorPageProps> = ({ getWhatsAp
       });
 
     const parsedFaqs = faqs.filter((f) => f.question.trim() && f.answer.trim());
+    const parsedTags = tagsText
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
 
     return {
       slug: slug.trim() || slugify(title) || 'artikel-baru-bdgmerch',
       title: title.trim() || 'Judul Artikel Baru',
+      ...(coverTitle.trim() ? { coverTitle: coverTitle.trim() } : {}),
       category,
+      ...(parsedTags.length > 0 ? { tags: parsedTags } : {}),
       excerpt: excerpt.trim(),
       tldr: tldr.trim(),
       publishedAt,
       updatedAt: updatedAt || publishedAt,
       readTime: readTime.trim() || '4 menit baca',
       coverImage: coverImage.trim(),
-      coverAlt: coverAlt.trim() || title.trim() || 'Ilustrasi artikel bdgmerch',
+      coverAlt:
+        coverAlt.trim() ||
+        `${category} — ${title.trim() || 'panduan merchandise custom'} produksi bdgmerch Bandung`,
       sections: parsedSections,
       productionNote: productionNote.trim(),
       productionPhotoPlaceholder: {
-        label: photoLabel.trim() || 'Ganti dengan foto asli produksi bdgmerch',
-        alt: photoAlt.trim() || 'Foto asli hasil produksi bdgmerch Bandung',
+        label: photoLabel.trim() || 'Simpan foto asli di public/images/artikel/... lalu isi imageUrl',
+        alt: photoAlt.trim() || `Foto asli ${category} hasil produksi bdgmerch Bandung`,
         ...(photoUrl.trim() ? { imageUrl: photoUrl.trim() } : {})
       },
       faqs: parsedFaqs,
@@ -174,8 +202,10 @@ export const ArticleEditorPage: React.FC<ArticleEditorPageProps> = ({ getWhatsAp
     };
   }, [
     title,
+    coverTitle,
     slug,
     category,
+    tagsText,
     excerpt,
     tldr,
     publishedAt,
@@ -342,10 +372,10 @@ export const ArticleEditorPage: React.FC<ArticleEditorPageProps> = ({ getWhatsAp
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-black text-[#141414] mb-1">Kategori</label>
+                  <label className="block text-xs font-black text-[#141414] mb-1">Kategori Produk</label>
                   <select
                     value={category}
-                    onChange={(e) => setCategory(e.target.value as ArticleCategory)}
+                    onChange={(e) => handleCategoryChange(e.target.value as ArticleCategory)}
                     className="w-full px-3.5 py-2 rounded-xl border-2 border-[#141414] text-xs font-bold bg-neutral-50 focus:bg-white focus:outline-none"
                   >
                     {ARTICLE_CATEGORIES.map((c) => (
@@ -353,6 +383,19 @@ export const ArticleEditorPage: React.FC<ArticleEditorPageProps> = ({ getWhatsAp
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-black text-[#141414] mb-1">
+                  Tags Topik (opsional, pisahkan koma)
+                </label>
+                <input
+                  type="text"
+                  value={tagsText}
+                  onChange={(e) => setTagsText(e.target.value)}
+                  placeholder="Contoh: Panduan, Tips Event, Bahan & Sablon"
+                  className="w-full px-3.5 py-2 rounded-xl border-2 border-[#141414] text-xs font-medium bg-neutral-50 focus:bg-white focus:outline-none"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -412,25 +455,47 @@ export const ArticleEditorPage: React.FC<ArticleEditorPageProps> = ({ getWhatsAp
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-3 pt-1">
                 <div>
-                  <label className="block text-xs font-black text-[#141414] mb-1">URL Cover Image</label>
-                  <input
-                    type="url"
-                    value={coverImage}
-                    onChange={(e) => setCoverImage(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border-2 border-[#141414] text-xs font-medium bg-neutral-50"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-black text-[#141414] mb-1">Alt Text Gambar Cover</label>
+                  <label className="block text-xs font-black text-[#141414] mb-1">
+                    Judul Singkat Kartu Cover (opsional)
+                  </label>
                   <input
                     type="text"
-                    value={coverAlt}
-                    onChange={(e) => setCoverAlt(e.target.value)}
-                    placeholder="Deskripsi gambar cover untuk SEO"
-                    className="w-full px-3 py-2 rounded-xl border-2 border-[#141414] text-xs font-medium bg-neutral-50"
+                    value={coverTitle}
+                    onChange={(e) => setCoverTitle(e.target.value)}
+                    placeholder="Kosongkan agar memakai Judul H1 pada kartu grafis #141414/#F5FF25"
+                    className="w-full px-3 py-2 rounded-xl border-2 border-[#141414] text-xs font-medium bg-neutral-50 focus:bg-white focus:outline-none"
                   />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-black text-[#141414] mb-1">
+                      Path / URL Cover Image (opsional)
+                    </label>
+                    <input
+                      type="text"
+                      value={coverImage}
+                      onChange={(e) => setCoverImage(e.target.value)}
+                      placeholder="/images/artikel/nama-foto.jpg"
+                      className="w-full px-3 py-2 rounded-xl border-2 border-[#141414] text-xs font-mono bg-neutral-50 focus:bg-white focus:outline-none"
+                    />
+                    <span className="text-[10px] text-neutral-500 font-medium block mt-1">
+                      Kosongkan untuk menampilkan kartu grafis brand bdgmerch.
+                    </span>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-black text-[#141414] mb-1">
+                      Alt Text Cover (sebut produk &amp; bdgmerch)
+                    </label>
+                    <input
+                      type="text"
+                      value={coverAlt}
+                      onChange={(e) => setCoverAlt(e.target.value)}
+                      placeholder="Contoh: Foto gelang karet PVC emboss produksi bdgmerch"
+                      className="w-full px-3 py-2 rounded-xl border-2 border-[#141414] text-xs font-medium bg-neutral-50 focus:bg-white focus:outline-none"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -547,13 +612,13 @@ export const ArticleEditorPage: React.FC<ArticleEditorPageProps> = ({ getWhatsAp
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-black text-[#141414] mb-1">URL Foto Asli (opsional)</label>
+                  <label className="block text-xs font-black text-[#141414] mb-1">Path / URL Foto Asli (opsional)</label>
                   <input
-                    type="url"
+                    type="text"
                     value={photoUrl}
                     onChange={(e) => setPhotoUrl(e.target.value)}
-                    placeholder="Kosongkan bila masih placeholder"
-                    className="w-full px-3 py-2 rounded-xl border-2 border-[#141414] text-xs bg-neutral-50"
+                    placeholder="/images/artikel/foto-produksi.jpg"
+                    className="w-full px-3 py-2 rounded-xl border-2 border-[#141414] text-xs font-mono bg-neutral-50"
                   />
                 </div>
               </div>

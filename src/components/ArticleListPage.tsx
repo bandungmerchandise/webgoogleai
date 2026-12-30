@@ -8,6 +8,7 @@ import {
   formatIndonesianDate
 } from '../data/articles';
 import { OFFICIAL_ENTITY } from '../data/initialData';
+import { ArticleCoverCard } from './ArticleCoverCard';
 
 interface ArticleListPageProps {
   onOpenArticle: (slug: string) => void;
@@ -33,14 +34,15 @@ export const ArticleListPage: React.FC<ArticleListPageProps> = ({
           article.title.toLowerCase().includes(q) ||
           article.excerpt.toLowerCase().includes(q) ||
           article.tldr.toLowerCase().includes(q) ||
-          article.category.toLowerCase().includes(q);
+          article.category.toLowerCase().includes(q) ||
+          (article.tags || []).some((tag) => tag.toLowerCase().includes(q));
         return matchesCategory && matchesSearch;
       });
   }, [searchQuery, selectedCategory]);
 
   const pageTitle = 'Artikel & Panduan Merchandise Custom — bdgmerch (Bandung Merchandise)';
   const pageDescription =
-    'Kumpulan panduan produk, tips event, perbandingan bahan & sablon, serta ide merchandise korporasi dari bdgmerch (Bandung Merchandise) sejak 2012.';
+    'Panduan seputar Gelang Karet, Gantungan Kunci Karet, Pin Enamel, Kaos & Apparel, serta Event & Korporasi dari bdgmerch (Bandung Merchandise) sejak 2012.';
   const canonicalUrl = `${OFFICIAL_ENTITY.websiteUrl}/artikel`;
 
   const structuredData = {
@@ -116,7 +118,7 @@ export const ArticleListPage: React.FC<ArticleListPageProps> = ({
           Artikel &amp; Panduan Merchandise Custom
         </h1>
         <p className="text-neutral-700 text-sm sm:text-base font-medium mt-3 leading-relaxed">
-          Referensi faktual seputar gelang karet PVC, pin enamel logam, bahan kaos Cotton Combed, dan tips pengadaan merchandise custom dari bdgmerch (Bandung Merchandise).
+          Referensi faktual seputar Gelang Karet, Gantungan Kunci Karet, Pin Enamel, Kaos &amp; Apparel, serta pengadaan merchandise Event &amp; Korporasi dari bdgmerch (Bandung Merchandise).
         </p>
       </header>
 
@@ -203,18 +205,31 @@ export const ArticleListPage: React.FC<ArticleListPageProps> = ({
                   }}
                   className="block aspect-[16/10] bg-[#141414] border-b-2 border-[#141414] overflow-hidden"
                 >
-                  <img
-                    src={article.coverImage}
-                    alt={article.coverAlt}
+                  <ArticleCoverCard
+                    title={article.title}
+                    coverTitle={article.coverTitle}
+                    category={article.category}
+                    coverImage={article.coverImage}
+                    coverAlt={article.coverAlt}
+                    tags={article.tags}
+                    variant="card"
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="group-hover:scale-[1.02] transition-transform duration-300"
                   />
                 </a>
                 <div className="p-5 sm:p-6">
-                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                  <div className="flex flex-wrap items-center gap-1.5 mb-3">
                     <span className="text-[10px] font-black uppercase tracking-wider bg-[#F5FF25] text-[#141414] px-2.5 py-0.5 rounded border border-[#141414]">
                       {article.category}
                     </span>
+                    {article.tags?.map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-[10px] font-bold bg-neutral-100 text-neutral-700 px-2 py-0.5 rounded border border-[#141414]/20"
+                      >
+                        {tag}
+                      </span>
+                    ))}
                   </div>
                   <h2 className="text-lg sm:text-xl font-black text-[#141414] leading-snug mb-2">
                     <a

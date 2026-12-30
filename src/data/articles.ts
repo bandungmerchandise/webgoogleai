@@ -1,8 +1,9 @@
 export type ArticleCategory =
-  | 'Panduan Produk'
-  | 'Tips Event'
-  | 'Bahan & Sablon'
-  | 'Merchandise Korporasi';
+  | 'Gelang Karet'
+  | 'Gantungan Kunci Karet'
+  | 'Pin Enamel'
+  | 'Kaos & Apparel'
+  | 'Event & Korporasi';
 
 export interface ArticleTable {
   caption?: string;
@@ -25,19 +26,29 @@ export interface ArticleFaq {
 export interface ProductionPhotoPlaceholder {
   label: string;
   alt: string;
+  /** Isi dengan path lokal seperti '/images/artikel/nama-foto.jpg' atau URL foto produksi asli. */
   imageUrl?: string;
 }
 
 export interface ArticleItem {
   slug: string;
   title: string;
+  /** Judul singkat untuk kartu grafis cover default bertema #141414 & #F5FF25. */
+  coverTitle?: string;
   category: ArticleCategory;
+  /** Topik pendukung opsional (mis: "Panduan", "Tips Event", "Bahan & Sablon"). */
+  tags?: string[];
   excerpt: string;
   tldr: string;
   publishedAt: string;
   updatedAt: string;
   readTime: string;
-  coverImage: string;
+  /**
+   * Biarkan kosong ('') untuk menampilkan kartu grafis/tipografi brand bdgmerch.
+   * Ganti dengan foto produksi asli di folder public/images/artikel/, misalnya:
+   * coverImage: '/images/artikel/gelang-karet-emboss-deboss.jpg'
+   */
+  coverImage?: string;
   coverAlt: string;
   sections: ArticleSection[];
   productionNote: string;
@@ -49,24 +60,27 @@ export interface ArticleItem {
 }
 
 export const ARTICLE_CATEGORIES: ArticleCategory[] = [
-  'Panduan Produk',
-  'Tips Event',
-  'Bahan & Sablon',
-  'Merchandise Korporasi'
+  'Gelang Karet',
+  'Gantungan Kunci Karet',
+  'Pin Enamel',
+  'Kaos & Apparel',
+  'Event & Korporasi'
 ];
 
 export const ARTICLES: ArticleItem[] = [
   {
     slug: 'perbedaan-gelang-karet-emboss-deboss-timbul',
     title: 'Perbedaan Gelang Karet Emboss, Deboss, dan Timbul untuk Event',
-    category: 'Panduan Produk',
+    coverTitle: 'Emboss vs Deboss Gelang Karet PVC',
+    category: 'Gelang Karet',
+    tags: ['Panduan', 'Teknik Cetak'],
     excerpt: 'Perbandingan teknik cetak emboss, deboss, dan timbul pada gelang karet PVC (MOQ 100 pcs) untuk event, konser, dan komunitas.',
     tldr: 'Gelang karet emboss atau timbul menonjolkan huruf dan logo ke atas permukaan gelang sehingga terasa jelas saat diraba. Gelang deboss mengukir desain ke dalam permukaan agar lebih terlindungi dari gesekan. Di bdgmerch Bandung, gelang karet PVC custom tersedia dengan MOQ 100 pcs untuk kebutuhan event, konser, dan komunitas di seluruh Indonesia.',
     publishedAt: '2026-12-01',
     updatedAt: '2026-12-30',
     readTime: '4 menit baca',
-    coverImage: 'https://images.unsplash.com/photo-1611591475152-473559db2d4f?w=1200&auto=format&fit=crop&q=80',
-    coverAlt: 'Gelang karet custom rubber wristband PVC model emboss dan deboss untuk event produksi bdgmerch Bandung',
+    coverImage: '', // Ganti ke '/images/artikel/gelang-karet-emboss-deboss.jpg' saat foto asli tersedia
+    coverAlt: 'Ilustrasi panduan gelang karet custom PVC emboss, deboss, dan timbul untuk event produksi bdgmerch Bandung',
     sections: [
       {
         heading: 'Apa bedanya gelang karet emboss, deboss, dan timbul?',
@@ -98,8 +112,8 @@ export const ARTICLES: ArticleItem[] = [
     ],
     productionNote: 'Dari pengalaman produksi sejak 2012, hindari font terlalu tipis atau teks terlalu panjang pada gelang karet PVC. Sebelum cetak massal, uji dulu komposisi teks dan kontras warna di Live Mockup Studio agar hasil emboss atau deboss terbaca tajam.',
     productionPhotoPlaceholder: {
-      label: 'Ganti dengan foto close-up asli gelang karet emboss vs deboss hasil produksi bdgmerch',
-      alt: 'Foto asli close-up perbandingan gelang karet PVC emboss timbul dan deboss isi warna hasil produksi bdgmerch Bandung'
+      label: 'Simpan foto asli di public/images/artikel/gelang-karet-emboss-deboss.jpg lalu isi imageUrl',
+      alt: 'Foto close-up gelang karet PVC emboss timbul dan deboss isi warna hasil produksi bdgmerch Bandung'
     },
     faqs: [
       {
@@ -125,14 +139,16 @@ export const ARTICLES: ArticleItem[] = [
   {
     slug: 'hard-enamel-vs-soft-enamel-pin-custom',
     title: 'Hard Enamel vs Soft Enamel: Mana yang Lebih Cocok untuk Pin Custom?',
-    category: 'Panduan Produk',
+    coverTitle: 'Hard Enamel vs Soft Enamel Pin',
+    category: 'Pin Enamel',
+    tags: ['Panduan', 'Perbandingan Bahan'],
     excerpt: 'Perbandingan tekstur, tampilan visual, dan kecocokan Hard Enamel vs Soft Enamel pada pin logam cor untuk VIP, panitia, dan badge event.',
     tldr: 'Hard Enamel menghasilkan permukaan rata dan halus sejajar garis logam sehingga tampak rapi untuk badge VIP atau institusi. Soft Enamel mempertahankan bidang warna sedikit cekung agar garis logam terasa tegas dan berdimensi. Keduanya diproduksi bdgmerch dengan cor logam dan pewarnaan kuat anti luntur untuk kebutuhan VIP, panitia, dan badge event.',
     publishedAt: '2026-12-08',
     updatedAt: '2026-12-30',
     readTime: '4 menit baca',
-    coverImage: 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=1200&auto=format&fit=crop&q=80',
-    coverAlt: 'Pin enamel logam cor hard enamel dan soft enamel anti luntur produksi bdgmerch Bandung',
+    coverImage: '', // Ganti ke '/images/artikel/pin-enamel-hard-vs-soft.jpg' saat foto asli tersedia
+    coverAlt: 'Ilustrasi panduan pin enamel logam cor hard enamel dan soft enamel anti luntur produksi bdgmerch Bandung',
     sections: [
       {
         heading: 'Apa perbedaan tekstur Hard Enamel dan Soft Enamel?',
@@ -164,8 +180,8 @@ export const ARTICLES: ArticleItem[] = [
     ],
     productionNote: 'Sejak 2012 kami menyarankan garis pemisah logam antar warna dibuat tidak terlalu rapat pada desain pin ukuran kecil. Langkah ini mencegah warna saling bercampur saat pengisian enamel dan menjaga hasil tetap tajam.',
     productionPhotoPlaceholder: {
-      label: 'Ganti dengan foto asli makro pin Hard Enamel dan Soft Enamel berdampingan produksi bdgmerch',
-      alt: 'Foto asli makro pin enamel logam cor hard enamel dan soft enamel hasil produksi bdgmerch Bandung'
+      label: 'Simpan foto asli di public/images/artikel/pin-enamel-hard-vs-soft.jpg lalu isi imageUrl',
+      alt: 'Foto makro pin enamel logam cor hard enamel dan soft enamel berdampingan hasil produksi bdgmerch Bandung'
     },
     faqs: [
       {
@@ -191,14 +207,16 @@ export const ARTICLES: ArticleItem[] = [
   {
     slug: 'cotton-combed-24s-vs-30s-kaos-custom',
     title: 'Cotton Combed 24s vs 30s: Cara Pilih Bahan Kaos Custom Event & Distro',
-    category: 'Bahan & Sablon',
+    coverTitle: 'Cotton Combed 24s vs 30s',
+    category: 'Kaos & Apparel',
+    tags: ['Bahan & Sablon', 'Panduan'],
     excerpt: 'Cara memilih ketebalan Cotton Combed 24s vs 30s untuk kaos custom dengan sablon Plastisol HD, jahitan rantai distro, dan estimasi 5–7 hari.',
     tldr: 'Cotton Combed 24s memiliki kain lebih tebal dan kokoh sehingga cocok untuk acara outdoor, warna terang, dan potongan oversized. Cotton Combed 30s lebih tipis, ringan, dan adem untuk pemakaian harian. Di bdgmerch Bandung, keduanya dipadukan sablon Plastisol HD dan jahitan rantai standar distro dengan estimasi produksi 5–7 hari.',
     publishedAt: '2026-12-14',
     updatedAt: '2026-12-30',
     readTime: '5 menit baca',
-    coverImage: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=1200&auto=format&fit=crop&q=80',
-    coverAlt: 'Kaos custom Cotton Combed 24s dan 30s sablon Plastisol HD jahitan rantai distro bdgmerch Bandung',
+    coverImage: '', // Ganti ke '/images/artikel/kaos-combed-24s-vs-30s.jpg' saat foto asli tersedia
+    coverAlt: 'Ilustrasi panduan kaos custom Cotton Combed 24s dan 30s sablon Plastisol HD produksi bdgmerch Bandung',
     sections: [
       {
         heading: 'Apa beda Cotton Combed 24s dan 30s saat dipakai?',
@@ -231,8 +249,8 @@ export const ARTICLES: ArticleItem[] = [
     ],
     productionNote: 'Pengalaman produksi konveksi sejak 2012 menunjukkan bahwa kaos putih atau krem jauh lebih aman memakai Cotton Combed 24s agar tidak menerawang. Untuk sablon Plastisol HD, pastikan ukuran cetak sesuai proporsi lebar dada terkecil dalam daftar ukuran pesanan.',
     productionPhotoPlaceholder: {
-      label: 'Ganti dengan foto asli detail serat kain Cotton Combed 24s/30s dan hasil sablon Plastisol HD bdgmerch',
-      alt: 'Foto asli detail bahan kaos Cotton Combed 24s dan 30s serta tekstur sablon Plastisol HD produksi bdgmerch Bandung'
+      label: 'Simpan foto asli di public/images/artikel/kaos-combed-24s-vs-30s.jpg lalu isi imageUrl',
+      alt: 'Foto detail serat kain kaos Cotton Combed 24s dan 30s serta tekstur sablon Plastisol HD produksi bdgmerch Bandung'
     },
     faqs: [
       {
@@ -258,14 +276,16 @@ export const ARTICLES: ArticleItem[] = [
   {
     slug: 'panduan-pesan-merchandise-custom-bandung',
     title: 'Panduan Pesan Merchandise Custom di Bandung untuk Kampus, Komunitas & Korporasi',
-    category: 'Tips Event',
+    coverTitle: 'Panduan Pesan Merchandise Custom Bandung',
+    category: 'Event & Korporasi',
+    tags: ['Panduan', 'Tips Event'],
     excerpt: 'Alur pesan merchandise custom di bdgmerch Bandung ke seluruh Indonesia, termasuk aturan layanan online, visit wajib janjian, dan jam operasional.',
     tldr: 'Pemesanan merchandise custom di bdgmerch (Bandung Merchandise) berjalan online lewat WhatsApp Business 081312211161 dengan pengiriman ke seluruh Indonesia dan garansi ganti baru 100%. Visit ke lokasi di daerah Terusan Logam Bandung wajib janjian terlebih dahulu via WhatsApp. Untuk meeting, bisa ketemuan di luar sesuai kesepakatan atau melalui video call.',
     publishedAt: '2026-12-20',
     updatedAt: '2026-12-30',
     readTime: '5 menit baca',
-    coverImage: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=1200&auto=format&fit=crop&q=80',
-    coverAlt: 'Alur pemesanan merchandise custom Bandung dari bdgmerch untuk kampus, komunitas, dan korporasi',
+    coverImage: '', // Ganti ke '/images/artikel/panduan-pesan-bdgmerch.jpg' saat foto asli tersedia
+    coverAlt: 'Ilustrasi panduan pemesanan merchandise custom gelang karet, gantungan kunci karet, pin enamel, dan kaos di bdgmerch Bandung',
     sections: [
       {
         heading: 'Bagaimana alur pesan merchandise custom di bdgmerch?',
@@ -299,8 +319,8 @@ export const ARTICLES: ArticleItem[] = [
     ],
     productionNote: 'Sejak 2012, kunci kelancaran produksi untuk deadline event adalah mengunci file logo final, warna referensi, dan alamat pengiriman dalam satu ringkasan WhatsApp sejak awal. Ini menghindari revisi berulang menjelang jadwal produksi.',
     productionPhotoPlaceholder: {
-      label: 'Ganti dengan foto asli proses packing/QC pesanan merchandise bdgmerch siap kirim',
-      alt: 'Foto asli proses quality control dan pengemasan merchandise custom bdgmerch Bandung sebelum pengiriman ke seluruh Indonesia'
+      label: 'Simpan foto asli di public/images/artikel/qc-packing-bdgmerch.jpg lalu isi imageUrl',
+      alt: 'Foto proses quality control dan pengemasan merchandise custom bdgmerch Bandung sebelum pengiriman ke seluruh Indonesia'
     },
     faqs: [
       {
@@ -326,14 +346,16 @@ export const ARTICLES: ArticleItem[] = [
   {
     slug: 'ide-paket-merchandise-gathering-seminar',
     title: 'Ide Paket Merchandise Custom untuk Gathering Perusahaan & Seminar',
-    category: 'Merchandise Korporasi',
+    coverTitle: 'Paket Merchandise Gathering & Seminar',
+    category: 'Event & Korporasi',
+    tags: ['Tips Event', 'Paket Acara'],
     excerpt: 'Kombinasi merchandise custom fungsional seperti kaos Cotton Combed, pin enamel VIP, gelang karet PVC, dan gantungan kunci karet 3D untuk acara korporasi.',
     tldr: 'Paket merchandise yang efektif untuk gathering perusahaan atau seminar menggabungkan atribut identitas acara seperti pin enamel logam atau gelang karet PVC dengan item pakai harian seperti kaos Cotton Combed 24s/30s dan gantungan kunci karet 3D. Seluruh kombinasi dapat diproduksi bdgmerch Bandung sejak 2012 dengan pengiriman ke seluruh Indonesia.',
     publishedAt: '2026-12-27',
     updatedAt: '2026-12-30',
     readTime: '4 menit baca',
-    coverImage: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=1200&auto=format&fit=crop&q=80',
-    coverAlt: 'Ide paket merchandise custom gathering perusahaan dan seminar produksi bdgmerch Bandung',
+    coverImage: '', // Ganti ke '/images/artikel/paket-merchandise-gathering.jpg' saat foto asli tersedia
+    coverAlt: 'Ilustrasi paket merchandise custom event dan korporasi berisi kaos, gelang karet, pin enamel, dan gantungan kunci karet produksi bdgmerch',
     sections: [
       {
         heading: 'Kombinasi merchandise apa yang cocok untuk gathering dan seminar?',
@@ -365,8 +387,8 @@ export const ARTICLES: ArticleItem[] = [
     ],
     productionNote: 'Sejak 2012, pengadaan paket multi-item paling efisien bila seluruh desain memakai satu panduan warna utama. Dengan koordinasi terpusat lewat satu jalur WhatsApp Business, keseragaman warna antara kaos, pin, gelang, dan gantungan kunci jauh lebih terjaga.',
     productionPhotoPlaceholder: {
-      label: 'Ganti dengan foto asli flat-lay paket merchandise gathering/seminar produksi bdgmerch',
-      alt: 'Foto asli flat-lay paket merchandise custom berisi kaos, gelang karet, pin enamel, dan gantungan kunci karet 3D produksi bdgmerch'
+      label: 'Simpan foto asli di public/images/artikel/paket-merchandise-gathering.jpg lalu isi imageUrl',
+      alt: 'Foto flat-lay paket merchandise custom berisi kaos, gelang karet, pin enamel, dan gantungan kunci karet 3D produksi bdgmerch'
     },
     faqs: [
       {

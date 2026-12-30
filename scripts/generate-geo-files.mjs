@@ -63,19 +63,28 @@ function generateSitemapXml(articles) {
     { loc: `${SITE_URL}/#faq`, lastmod: latestDate, changefreq: 'weekly', priority: '0.8' }
   ];
 
-  const articleUrls = articles.map((article) => ({
-    loc: `${SITE_URL}/artikel/${article.slug}`,
-    lastmod: article.updatedAt || article.publishedAt || latestDate,
-    changefreq: 'monthly',
-    priority: '0.8',
-    image: article.coverImage
-      ? {
-          loc: article.coverImage,
-          title: article.title,
-          caption: article.coverAlt || article.excerpt
-        }
-      : undefined
-  }));
+  const articleUrls = articles.map((article) => {
+    const rawCover = (article.coverImage || '').trim();
+    const absoluteCover = rawCover
+      ? rawCover.startsWith('http://') || rawCover.startsWith('https://')
+        ? rawCover
+        : `${SITE_URL}${rawCover.startsWith('/') ? '' : '/'}${rawCover}`
+      : undefined;
+
+    return {
+      loc: `${SITE_URL}/artikel/${article.slug}`,
+      lastmod: article.updatedAt || article.publishedAt || latestDate,
+      changefreq: 'monthly',
+      priority: '0.8',
+      image: absoluteCover
+        ? {
+            loc: absoluteCover,
+            title: article.title,
+            caption: article.coverAlt || article.excerpt
+          }
+        : undefined
+    };
+  });
 
   const entries = [...staticUrls, ...articleUrls]
     .map((entry) => {
@@ -113,10 +122,10 @@ function generateLlmsTxt(articles) {
   );
 
   const articleLines = sortedArticles
-    .map(
-      (a) =>
-        `- [${a.title}](${SITE_URL}/artikel/${a.slug}) (${a.category}, ${a.publishedAt}): ${a.excerpt}`
-    )
+    .map((a) => {
+      const tagsLabel = Array.isArray(a.tags) && a.tags.length > 0 ? ` [${a.tags.join(', ')}]` : '';
+      return `- [${a.title}](${SITE_URL}/artikel/${a.slug}) (${a.category}, ${a.publishedAt})${tagsLabel}: ${a.excerpt}`;
+    })
     .join('\n');
 
   return `# bdgmerch (Bandung Merchandise)
