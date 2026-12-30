@@ -9,6 +9,7 @@ import {
   Eye,
   PenSquare,
   Plus,
+  ShieldCheck,
   Trash2
 } from 'lucide-react';
 import {
@@ -43,6 +44,7 @@ interface EditableSection {
 
 interface ArticleEditorPageProps {
   getWhatsAppUrl: (message: string) => string;
+  onGoAdmin?: () => void;
 }
 
 const CATALOG_OPTIONS: { value: ArticleItem['relatedCatalogCategory']; label: string }[] = [
@@ -66,7 +68,10 @@ const CATEGORY_DEFAULTS: Record<
   'Event & Korporasi': { relatedProduct: 'Paket Merchandise Event & Korporasi', relatedCatalogCategory: 'packaging' }
 };
 
-export const ArticleEditorPage: React.FC<ArticleEditorPageProps> = ({ getWhatsAppUrl }) => {
+export const ArticleEditorPage: React.FC<ArticleEditorPageProps> = ({
+  getWhatsAppUrl,
+  onGoAdmin
+}) => {
   const today = new Date().toISOString().slice(0, 10);
 
   const [title, setTitle] = useState('');
@@ -315,14 +320,26 @@ export const ArticleEditorPage: React.FC<ArticleEditorPageProps> = ({ getWhatsAp
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowPreview((p) => !p)}
-          className="bg-[#F5FF25] text-[#141414] border-2 border-[#141414] rounded-full px-5 py-2.5 text-xs font-black uppercase inline-flex items-center justify-center gap-2 shadow-[3px_3px_0px_#141414] cursor-pointer shrink-0"
-        >
-          <Eye className="w-4 h-4" aria-hidden="true" />
-          <span>{showPreview ? 'Kembali ke Editor' : 'Preview Artikel'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {onGoAdmin && (
+            <button
+              type="button"
+              onClick={onGoAdmin}
+              className="bg-[#141414] text-[#F5FF25] border-2 border-[#141414] rounded-full px-4 py-2.5 text-xs font-black uppercase inline-flex items-center justify-center gap-2 shadow-[3px_3px_0px_#F5FF25] cursor-pointer hover:bg-neutral-800 transition-colors"
+            >
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+              <span>Dashboard Admin</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowPreview((p) => !p)}
+            className="bg-[#F5FF25] text-[#141414] border-2 border-[#141414] rounded-full px-5 py-2.5 text-xs font-black uppercase inline-flex items-center justify-center gap-2 shadow-[3px_3px_0px_#141414] cursor-pointer shrink-0"
+          >
+            <Eye className="w-4 h-4" aria-hidden="true" />
+            <span>{showPreview ? 'Kembali ke Editor' : 'Preview Artikel'}</span>
+          </button>
+        </div>
       </header>
 
       {showPreview ? (

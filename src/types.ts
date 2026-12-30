@@ -6,7 +6,8 @@ export type PageId =
   | 'faq'
   | 'artikel'
   | 'artikel-detail'
-  | 'tulis-artikel';
+  | 'tulis-artikel'
+  | 'admin';
 
 export interface SiteConfig {
   brand_name: string;

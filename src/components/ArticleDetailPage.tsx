@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Calendar,
-  Camera,
   ChevronDown,
   Clock,
   MessageSquare,
@@ -320,59 +319,50 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
             </section>
           ))}
 
-          {/* BLOK 4: Catatan Produksi bdgmerch (sejak 2012) + Placeholder Foto Asli */}
-          <section
-            aria-labelledby="catatan-produksi-heading"
-            className="bg-[#F5FF25]/25 border-2 border-[#141414] rounded-2xl p-5 sm:p-6 space-y-4"
-          >
-            <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-lg bg-[#141414] text-[#F5FF25] flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <h2
-                id="catatan-produksi-heading"
-                className="text-lg sm:text-xl font-black text-[#141414]"
+          {/* BLOK 4: Catatan Produksi bdgmerch (hanya tampil jika aktif; TANPA kotak placeholder kosong) */}
+          {article.productionNoteEnabled !== false &&
+            (article.productionNote.trim() || article.productionPhotoPlaceholder.imageUrl?.trim()) && (
+              <section
+                aria-labelledby="catatan-produksi-heading"
+                className="bg-[#F5FF25]/25 border-2 border-[#141414] rounded-2xl p-5 sm:p-6 space-y-4"
               >
-                Catatan Produksi bdgmerch (Sejak 2012)
-              </h2>
-            </div>
-
-            <p className="text-sm sm:text-base text-[#141414] font-medium leading-relaxed">
-              {article.productionNote}
-            </p>
-
-            {/* Foto asli atau placeholder ber-alt deskriptif */}
-            <figure className="rounded-xl overflow-hidden border-2 border-dashed border-[#141414] bg-white">
-              {article.productionPhotoPlaceholder.imageUrl ? (
-                <img
-                  src={article.productionPhotoPlaceholder.imageUrl}
-                  alt={article.productionPhotoPlaceholder.alt}
-                  loading="lazy"
-                  className="w-full h-56 sm:h-72 object-cover"
-                />
-              ) : (
-                <div
-                  role="img"
-                  aria-label={article.productionPhotoPlaceholder.alt}
-                  className="p-6 text-center flex flex-col items-center justify-center gap-2 bg-neutral-50"
-                >
-                  <Camera className="w-7 h-7 text-[#141414]" aria-hidden="true" />
-                  <span className="text-xs font-black uppercase text-[#141414]">
-                    Slot Foto Asli Produksi
+                <div className="flex items-center gap-2">
+                  <span className="w-8 h-8 rounded-lg bg-[#141414] text-[#F5FF25] flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                   </span>
-                  <span className="text-xs text-neutral-700 font-medium max-w-md">
-                    {article.productionPhotoPlaceholder.label}
-                  </span>
-                  <span className="text-[11px] text-neutral-500 font-mono">
-                    alt: &ldquo;{article.productionPhotoPlaceholder.alt}&rdquo;
-                  </span>
+                  <h2
+                    id="catatan-produksi-heading"
+                    className="text-lg sm:text-xl font-black text-[#141414]"
+                  >
+                    {article.productionNoteTitle?.trim() || 'Catatan Produksi bdgmerch (Sejak 2012)'}
+                  </h2>
                 </div>
-              )}
-              <figcaption className="px-4 py-2 text-[11px] font-bold text-neutral-600 bg-neutral-100 border-t border-[#141414]/20">
-                {article.productionPhotoPlaceholder.alt}
-              </figcaption>
-            </figure>
-          </section>
+
+                {article.productionNote.trim() && (
+                  <p className="text-sm sm:text-base text-[#141414] font-medium leading-relaxed">
+                    {article.productionNote}
+                  </p>
+                )}
+
+                {article.productionPhotoPlaceholder.imageUrl?.trim() && (
+                  <figure className="rounded-xl overflow-hidden border-2 border-[#141414] bg-white">
+                    <img
+                      src={article.productionPhotoPlaceholder.imageUrl.trim()}
+                      alt={article.productionPhotoPlaceholder.alt}
+                      loading="lazy"
+                      className="w-full h-56 sm:h-72 object-cover"
+                    />
+                    {(article.productionPhotoPlaceholder.caption?.trim() ||
+                      article.productionPhotoPlaceholder.alt?.trim()) && (
+                      <figcaption className="px-4 py-2 text-[11px] font-bold text-neutral-600 bg-neutral-100 border-t border-[#141414]/20">
+                        {article.productionPhotoPlaceholder.caption?.trim() ||
+                          article.productionPhotoPlaceholder.alt}
+                      </figcaption>
+                    )}
+                  </figure>
+                )}
+              </section>
+            )}
 
           {/* BLOK 6: Minimal 3 FAQ singkat (selalu berada di DOM untuk AI/crawler) */}
           {article.faqs && article.faqs.length > 0 && (

@@ -26,6 +26,7 @@ export interface ArticleFaq {
 export interface ProductionPhotoPlaceholder {
   label: string;
   alt: string;
+  caption?: string;
   /** Isi dengan path lokal seperti '/images/artikel/nama-foto.jpg' atau URL foto produksi asli. */
   imageUrl?: string;
 }
@@ -51,6 +52,8 @@ export interface ArticleItem {
   coverImage?: string;
   coverAlt: string;
   sections: ArticleSection[];
+  productionNoteTitle?: string;
+  productionNoteEnabled?: boolean;
   productionNote: string;
   productionPhotoPlaceholder: ProductionPhotoPlaceholder;
   faqs: ArticleFaq[];

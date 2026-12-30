@@ -69,7 +69,9 @@ import { GeoFaqSection } from './components/GeoFaqSection';
 import { ArticleListPage } from './components/ArticleListPage';
 import { ArticleDetailPage } from './components/ArticleDetailPage';
 import { ArticleEditorPage } from './components/ArticleEditorPage';
-import { getArticleBySlug } from './data/articles';
+import { AdminPage } from './components/AdminPage';
+import { ArticleProductionManager } from './components/ArticleProductionManager';
+import { getMergedArticleBySlug } from './lib/articleProductionStore';
 import {
   GeoSummarySection,
   CoreProductsSpecSection,
@@ -127,6 +129,9 @@ export default function App() {
   const parseLocation = (): { page: PageId; slug: string | null } => {
     if (typeof window === 'undefined') return { page: 'home', slug: null };
     const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (pathname === '/admin') {
+      return { page: 'admin', slug: null };
+    }
     if (pathname === '/tulis-artikel') {
       return { page: 'tulis-artikel', slug: null };
     }
@@ -288,7 +293,8 @@ export default function App() {
   });
   const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
   const [isAdminDrawerOpen, setIsAdminDrawerOpen] = useState(false);
-  const [adminActiveTab, setAdminActiveTab] = useState<'products' | 'clients' | 'faqs' | 'settings' | 'seo'>('products');
+  const [adminActiveTab, setAdminActiveTab] = useState<'products' | 'clients' | 'faqs' | 'settings' | 'seo' | 'production'>('products');
+  const [articleOverridesVersion, setArticleOverridesVersion] = useState(0);
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [adminLoginError, setAdminLoginError] = useState('');
 
@@ -404,6 +410,13 @@ export default function App() {
     if (page === 'tulis-artikel') {
       window.history.pushState({}, '', '/tulis-artikel');
       setCurrentPage('tulis-artikel');
+      setActiveArticleSlug(null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (page === 'admin') {
+      window.history.pushState({}, '', '/admin');
+      setCurrentPage('admin');
       setActiveArticleSlug(null);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -763,7 +776,9 @@ export default function App() {
         localStorage.setItem('bdgmerch_admin_auth', 'true');
       }
       setIsAdminLoginOpen(false);
-      setIsAdminDrawerOpen(true);
+      if (currentPage !== 'admin') {
+        setIsAdminDrawerOpen(true);
+      }
       setAdminLoginError('');
     } else {
       setAdminLoginError('Password salah. Silakan coba lagi.');
@@ -1812,7 +1827,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#f8f8f8] text-[#000000] font-sans selection:bg-[#facc15] selection:text-black flex flex-col relative overflow-x-hidden">
-      {currentPage !== 'artikel' && currentPage !== 'artikel-detail' && currentPage !== 'tulis-artikel' && (
+      {currentPage !== 'artikel' && currentPage !== 'artikel-detail' && currentPage !== 'tulis-artikel' && currentPage !== 'admin' && (
         <SEO 
           title={siteConfig.meta_title || OFFICIAL_ENTITY.metaTitle} 
           description={siteConfig.meta_description || OFFICIAL_ENTITY.metaDescription}
@@ -3533,7 +3548,8 @@ export default function App() {
         {/* PAGE 7: DETAIL ARTIKEL (/artikel/:slug) */}
         {/* ------------------------------------------------------------- */}
         {currentPage === 'artikel-detail' && (() => {
-          const found = activeArticleSlug ? getArticleBySlug(activeArticleSlug) : undefined;
+          void articleOverridesVersion;
+          const found = activeArticleSlug ? getMergedArticleBySlug(activeArticleSlug) : undefined;
           if (!found) {
             return (
               <div className="py-20 max-w-2xl mx-auto px-6 text-center animate-fadeIn">
@@ -3574,7 +3590,32 @@ export default function App() {
         {/* PAGE 8: UTILITY INTERNAL TULIS ARTIKEL (/tulis-artikel, noindex) */}
         {/* ------------------------------------------------------------- */}
         {currentPage === 'tulis-artikel' && (
-          <ArticleEditorPage getWhatsAppUrl={getDirectWhatsAppUrl} />
+          <ArticleEditorPage
+            getWhatsAppUrl={getDirectWhatsAppUrl}
+            onGoAdmin={() => navigateTo('admin')}
+          />
+        )}
+
+        {/* ------------------------------------------------------------- */}
+        {/* PAGE 9: DASHBOARD ADMIN (/admin, noindex) */}
+        {/* ------------------------------------------------------------- */}
+        {currentPage === 'admin' && (
+          <AdminPage
+            isAdminLoggedIn={isAdminLoggedIn}
+            adminPasswordInput={adminPasswordInput}
+            adminLoginError={adminLoginError}
+            onPasswordChange={setAdminPasswordInput}
+            onLoginSubmit={handleAdminLogin}
+            onLogout={handleAdminLogout}
+            onOpenArticle={openArticle}
+            onGoArticleList={() => navigateTo('artikel')}
+            onGoWriteArticle={() => navigateTo('tulis-artikel')}
+            onOpenSupabaseDrawer={(tab = 'products') => {
+              setAdminActiveTab(tab);
+              setIsAdminDrawerOpen(true);
+            }}
+            onOverridesChanged={() => setArticleOverridesVersion((v) => v + 1)}
+          />
         )}
 
       </main>
@@ -3799,7 +3840,7 @@ export default function App() {
                     PANEL ADMIN SUPABASE
                   </h2>
                   {/* TAB SWITCHER */}
-                  <div className="flex items-center gap-2 mt-2">
+                  <div className="flex flex-wrap items-center gap-2 mt-2">
                     <button
                       onClick={() => setAdminActiveTab('products')}
                       className={`px-3 py-1 rounded-lg text-xs font-black uppercase border-2 transition-all cursor-pointer ${
@@ -3849,6 +3890,16 @@ export default function App() {
                       }`}
                     >
                       🔍 SEO MANAGER
+                    </button>
+                    <button
+                      onClick={() => setAdminActiveTab('production')}
+                      className={`px-3 py-1 rounded-lg text-xs font-black uppercase border-2 transition-all cursor-pointer ${
+                        adminActiveTab === 'production'
+                          ? 'bg-[#141414] text-[#F5FF25] border-[#141414] shadow-[2px_2px_0px_#F5FF25]'
+                          : 'bg-white text-[#141414] border-[#141414] hover:bg-neutral-100'
+                      }`}
+                    >
+                      📸 Catatan Produksi &amp; Foto
                     </button>
                   </div>
                 </div>
@@ -5205,6 +5256,20 @@ export default function App() {
                   </div>
                 </div>
               </div>
+            ) : adminActiveTab === 'production' ? (
+              <div className="flex-1 overflow-y-auto p-5 sm:p-6 bg-neutral-50">
+                <ArticleProductionManager
+                  onOpenArticle={(slug) => {
+                    setIsAdminDrawerOpen(false);
+                    openArticle(slug);
+                  }}
+                  onGoWriteArticle={() => {
+                    setIsAdminDrawerOpen(false);
+                    navigateTo('tulis-artikel');
+                  }}
+                  onOverridesChanged={() => setArticleOverridesVersion((v) => v + 1)}
+                />
+              </div>
             ) : null}
 
             {/* Bottom Info Bar for Supabase RLS policies */}
@@ -5381,17 +5446,19 @@ export default function App() {
         </div>
       )}
 
-      {/* FLOATING WHATSAPP BUTTON (Pojok Kanan Bawah) */}
-      <a
-        href={getDirectWhatsAppUrl("Halo BDGMERCH, saya ingin konsultasi order merchandise.")}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 z-40 bg-[#facc15] text-black border-2 border-black p-3.5 sm:px-5 sm:py-3.5 rounded-full font-black text-xs flex items-center gap-2 shadow-[4px_4px_0px_#000] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_#000] transition-all group"
-        title="Chat Langsung via WhatsApp"
-      >
-        <MessageSquare className="w-5 h-5 fill-black text-black" />
-        <span className="hidden sm:inline uppercase">CHAT {displayWhatsAppNumber}</span>
-      </a>
+      {/* FLOATING WHATSAPP BUTTON (Pojok Kanan Bawah — disembunyikan di /admin) */}
+      {currentPage !== 'admin' && (
+        <a
+          href={getDirectWhatsAppUrl("Halo BDGMERCH, saya ingin konsultasi order merchandise.")}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="fixed bottom-6 right-6 z-40 bg-[#facc15] text-black border-2 border-black p-3.5 sm:px-5 sm:py-3.5 rounded-full font-black text-xs flex items-center gap-2 shadow-[4px_4px_0px_#000] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_#000] transition-all group"
+          title="Chat Langsung via WhatsApp"
+        >
+          <MessageSquare className="w-5 h-5 fill-black text-black" />
+          <span className="hidden sm:inline uppercase">CHAT {displayWhatsAppNumber}</span>
+        </a>
+      )}
 
     </div>
   );
