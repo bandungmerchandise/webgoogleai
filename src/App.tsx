@@ -7,6 +7,7 @@ import {
   Sparkles,
   Zap,
   Clock,
+  MapPin,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -3625,6 +3626,80 @@ export default function App() {
       {/* ========================================================================= */}
       <footer id="kontak" className="bg-[#141414] text-white border-t-2 border-[#141414] pt-16 pb-12 mt-20 relative z-10">
         <div className="max-w-7xl mx-auto px-6 sm:px-10">
+          {/* Peta Lokasi Google Maps & Info Kunjungan */}
+          <div className="mb-12 pb-12 border-b border-neutral-800">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch bg-neutral-900 border border-neutral-800 rounded-3xl p-5 sm:p-6">
+              {/* Info Lokasi (di atas pada mobile, di samping pada desktop) */}
+              <div className="lg:col-span-5 flex flex-col justify-between gap-5">
+                <div className="space-y-4">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5FF25] text-[#141414] text-[11px] font-black uppercase tracking-wider">
+                    <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Lokasi Workshop &amp; Peta</span>
+                  </div>
+
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-black text-white leading-tight">
+                      Bandung Merchandise (bdgmerch)
+                    </h2>
+                  </div>
+
+                  <div className="space-y-3 text-xs sm:text-sm text-neutral-200 font-medium">
+                    <p className="flex items-start gap-2.5 leading-relaxed">
+                      <MapPin className="w-4 h-4 text-[#F5FF25] shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>
+                        Jl. Buana Sari VI No. 11, Kujangsari, Kec. Bandung Kidul, Kota Bandung 40267
+                      </span>
+                    </p>
+                    <p className="flex items-start gap-2.5 leading-relaxed">
+                      <Clock className="w-4 h-4 text-[#F5FF25] shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>
+                        Senin–Jumat 09.00–17.00, Sabtu 09.00–15.00 (Minggu tutup)
+                      </span>
+                    </p>
+                  </div>
+
+                  <p className="text-xs text-neutral-300 font-medium leading-relaxed bg-[#141414] border border-neutral-700 rounded-xl p-3.5">
+                    <span className="text-[#F5FF25] font-black block mb-0.5">Catatan Layanan:</span>
+                    Sistem layanan online-first. Kunjungan langsung wajib janji temu terlebih dahulu via WhatsApp.
+                  </p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 pt-1">
+                  <a
+                    href="https://wa.me/6281312211161"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F5FF25] text-[#141414] font-black text-xs uppercase border-2 border-[#F5FF25] hover:bg-yellow-200 transition-colors"
+                  >
+                    <MessageSquare className="w-4 h-4" aria-hidden="true" />
+                    <span>Janji Temu via WhatsApp</span>
+                  </a>
+                  <a
+                    href={OFFICIAL_ENTITY.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#141414] text-white font-bold text-xs border border-neutral-700 hover:border-[#F5FF25] hover:text-[#F5FF25] transition-colors"
+                  >
+                    <span>Buka di Google Maps</span>
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Iframe Peta Google Maps Responsif */}
+              <div className="lg:col-span-7 w-full h-[280px] md:h-[380px] rounded-2xl overflow-hidden bg-neutral-800">
+                <iframe
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.3859608642647!2d107.64039567454093!3d-6.9637143681813445!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e654398cd777%3A0xa1a2f55a88bcb241!2sBdgMerch%20%7C%20Vendor%20%2F%20Tempat%20produksi%20Gelang%20Karet%2C%20Gantungan%20Kunci%20Karet!5e0!3m2!1sid!2sid!4v1798701519661!5m2!1sid!2sid"
+                  title="Peta Lokasi Bandung Merchandise (bdgmerch)"
+                  className="w-full h-full border-0 block"
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-neutral-800">
             
             {/* Col 1: Brand & Official NAP Info */}
