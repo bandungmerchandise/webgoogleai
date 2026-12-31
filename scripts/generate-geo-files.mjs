@@ -59,7 +59,6 @@ function generateSitemapXml(articles) {
     { loc: `${SITE_URL}/#custom-studio`, lastmod: latestDate, changefreq: 'monthly', priority: '0.8' },
     { loc: `${SITE_URL}/#kenapa-bdgmerch`, lastmod: latestDate, changefreq: 'monthly', priority: '0.8' },
     { loc: `${SITE_URL}/#cara-pesan`, lastmod: latestDate, changefreq: 'monthly', priority: '0.8' },
-    { loc: `${SITE_URL}/#klien`, lastmod: latestDate, changefreq: 'monthly', priority: '0.7' },
     { loc: `${SITE_URL}/#faq`, lastmod: latestDate, changefreq: 'weekly', priority: '0.8' }
   ];
 

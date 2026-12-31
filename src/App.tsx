@@ -7,7 +7,6 @@ import {
   Sparkles,
   Zap,
   Clock,
-  MapPin,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -76,7 +75,6 @@ import { getMergedArticleBySlug } from './lib/articleProductionStore';
 import {
   GeoSummarySection,
   CoreProductsSpecSection,
-  ClientTrustSection,
   OrderAndServiceModelSection
 } from './components/GeoSections';
 import { useWhatsApp, cleanWhatsAppNumber, formatDisplayWhatsApp } from './context/WhatsAppContext';
@@ -2077,11 +2075,6 @@ export default function App() {
             />
 
             {/* ========================================================= */}
-            {/* GEO TRUST: DAFTAR KLIEN & KONTEKS LAYANAN */}
-            {/* ========================================================= */}
-            <ClientTrustSection />
-
-            {/* ========================================================= */}
             {/* INSTAGRAM PORTFOLIO & SOCIAL PROOF SECTION */}
             {/* ========================================================= */}
             <InstagramPortfolio
@@ -3624,164 +3617,63 @@ export default function App() {
       {/* ========================================================================= */}
       {/* FOOTER / KONTAK RESMI (NAP 100% KONSISTEN) */}
       {/* ========================================================================= */}
-      <footer id="kontak" className="bg-[#141414] text-white border-t-2 border-[#141414] pt-16 pb-12 mt-20 relative z-10">
+      <footer id="kontak" className="bg-[#141414] text-white border-t-2 border-[#141414] pt-14 pb-10 mt-20 relative z-10">
         <div className="max-w-7xl mx-auto px-6 sm:px-10">
-          {/* Peta Lokasi Google Maps & Info Kunjungan */}
-          <div className="mb-12 pb-12 border-b border-neutral-800">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch bg-neutral-900 border border-neutral-800 rounded-3xl p-5 sm:p-6">
-              {/* Info Lokasi (di atas pada mobile, di samping pada desktop) */}
-              <div className="lg:col-span-5 flex flex-col justify-between gap-5">
-                <div className="space-y-4">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5FF25] text-[#141414] text-[11px] font-black uppercase tracking-wider">
-                    <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Lokasi Workshop &amp; Peta</span>
-                  </div>
-
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-black text-white leading-tight">
-                      Bandung Merchandise (bdgmerch)
-                    </h2>
-                  </div>
-
-                  <div className="space-y-3 text-xs sm:text-sm text-neutral-200 font-medium">
-                    <p className="flex items-start gap-2.5 leading-relaxed">
-                      <MapPin className="w-4 h-4 text-[#F5FF25] shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>
-                        Jl. Buana Sari VI No. 11, Kujangsari, Kec. Bandung Kidul, Kota Bandung 40267
-                      </span>
-                    </p>
-                    <p className="flex items-start gap-2.5 leading-relaxed">
-                      <Clock className="w-4 h-4 text-[#F5FF25] shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>
-                        Senin–Jumat 09.00–17.00, Sabtu 09.00–15.00 (Minggu tutup)
-                      </span>
-                    </p>
-                  </div>
-
-                  <p className="text-xs text-neutral-300 font-medium leading-relaxed bg-[#141414] border border-neutral-700 rounded-xl p-3.5">
-                    <span className="text-[#F5FF25] font-black block mb-0.5">Catatan Layanan:</span>
-                    Sistem layanan online-first. Kunjungan langsung wajib janji temu terlebih dahulu via WhatsApp.
-                  </p>
-                </div>
-
-                <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 pt-1">
-                  <a
-                    href="https://wa.me/6281312211161"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F5FF25] text-[#141414] font-black text-xs uppercase border-2 border-[#F5FF25] hover:bg-yellow-200 transition-colors"
-                  >
-                    <MessageSquare className="w-4 h-4" aria-hidden="true" />
-                    <span>Janji Temu via WhatsApp</span>
-                  </a>
-                  <a
-                    href={OFFICIAL_ENTITY.googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#141414] text-white font-bold text-xs border border-neutral-700 hover:border-[#F5FF25] hover:text-[#F5FF25] transition-colors"
-                  >
-                    <span>Buka di Google Maps</span>
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-
-              {/* Iframe Peta Google Maps Responsif */}
-              <div className="lg:col-span-7 w-full h-[280px] md:h-[380px] rounded-2xl overflow-hidden bg-neutral-800">
-                <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.3859608642647!2d107.64039567454093!3d-6.9637143681813445!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e654398cd777%3A0xa1a2f55a88bcb241!2sBdgMerch%20%7C%20Vendor%20%2F%20Tempat%20produksi%20Gelang%20Karet%2C%20Gantungan%20Kunci%20Karet!5e0!3m2!1sid!2sid!4v1798701519661!5m2!1sid!2sid"
-                  title="Peta Lokasi Bandung Merchandise (bdgmerch)"
-                  className="w-full h-full border-0 block"
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-neutral-800">
+          {/* Baris Utama Footer: Kiri (NAP Ringkas) | Tengah (Navigasi) | Kanan (4 Produk Utama) */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 pb-8 border-b border-neutral-800">
             
-            {/* Col 1: Brand & Official NAP Info */}
-            <div className="md:col-span-2 space-y-4">
+            {/* Kiri: Info Resmi NAP Minimalis */}
+            <div className="md:col-span-6 space-y-3">
               <div className="flex items-center gap-2">
-                <span className="text-2xl font-black tracking-tight text-white">bdgmerch</span>
-                <span className="w-2.5 h-2.5 bg-[#F5FF25] rounded-full inline-block" aria-hidden="true"></span>
+                <span className="text-xl font-black tracking-tight text-white">bdgmerch</span>
+                <span className="w-2 h-2 bg-[#F5FF25] rounded-full inline-block" aria-hidden="true"></span>
                 <span className="text-xs font-bold text-neutral-400">(Bandung Merchandise)</span>
               </div>
+
               <p className="text-xs sm:text-sm text-neutral-300 font-medium max-w-lg leading-relaxed">
-                {OFFICIAL_ENTITY.tagline}
+                Vendor custom merchandise &amp; apparel sejak 2012, kirim seluruh Indonesia.
               </p>
 
-              <address className="not-italic text-xs text-neutral-200 font-medium space-y-2.5 pt-1">
-                <p className="leading-relaxed">
-                  <span className="text-[#F5FF25] font-black">Alamat:</span> {OFFICIAL_ENTITY.fullAddress}
-                </p>
-                <p className="leading-relaxed">
-                  <span className="text-[#F5FF25] font-black">Jam Operasional:</span> {OFFICIAL_ENTITY.operatingHoursText}
-                </p>
-                <p className="leading-relaxed text-neutral-300 bg-neutral-900 border border-neutral-700 rounded-xl p-3">
-                  <span className="text-[#F5FF25] font-black block mb-0.5">Aturan Model Layanan:</span>
-                  {OFFICIAL_ENTITY.serviceModelRule}
-                </p>
-                <p>
-                  <span className="text-[#F5FF25] font-black">WhatsApp / Telepon:</span>{' '}
-                  <a 
-                    href={OFFICIAL_ENTITY.whatsappUrl} 
-                    target="_blank" 
+              <address className="not-italic text-xs text-neutral-300 font-medium space-y-1.5 pt-1 leading-relaxed">
+                <p>Jl. Buana Sari VI No. 11, Kujangsari, Kec. Bandung Kidul, Kota Bandung 40267</p>
+                <p>Sen–Jum 09.00–17.00, Sab 09.00–15.00, Minggu tutup</p>
+                <p className="text-neutral-400">Online-first • Kunjungan wajib janji temu via WA</p>
+
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-2 text-xs">
+                  <a
+                    href={OFFICIAL_ENTITY.whatsappUrl}
+                    target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#F5FF25] hover:underline font-black bg-[#F5FF25]/10 px-2 py-0.5 rounded border border-[#F5FF25]/30 inline-block"
+                    className="text-[#F5FF25] font-bold hover:underline"
                   >
-                    {OFFICIAL_ENTITY.phoneDisplay}
+                    WA {OFFICIAL_ENTITY.phoneDisplay}
                   </a>
-                </p>
-                <p>
-                  <span className="text-[#F5FF25] font-black">Email:</span>{' '}
-                  <a 
+                  <span className="text-neutral-600" aria-hidden="true">•</span>
+                  <a
                     href={`mailto:${OFFICIAL_ENTITY.email}`}
-                    className="text-white hover:text-[#F5FF25] hover:underline font-bold"
+                    className="text-neutral-200 hover:text-[#F5FF25] hover:underline"
                   >
                     {OFFICIAL_ENTITY.email}
                   </a>
-                </p>
-                <p>
-                  <span className="text-[#F5FF25] font-black">Instagram:</span>{' '}
-                  <a 
-                    href={OFFICIAL_ENTITY.instagramUrl} 
-                    target="_blank" 
+                  <span className="text-neutral-600" aria-hidden="true">•</span>
+                  <a
+                    href={OFFICIAL_ENTITY.instagramUrl}
+                    target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#F5FF25] hover:underline font-black bg-[#F5FF25]/10 px-2 py-0.5 rounded border border-[#F5FF25]/30 inline-block"
+                    className="text-[#F5FF25] font-bold hover:underline"
                   >
                     {OFFICIAL_ENTITY.instagramHandle}
                   </a>
-                </p>
-                <p>
-                  <span className="text-[#F5FF25] font-black">Website:</span>{' '}
-                  <a href={OFFICIAL_ENTITY.canonicalUrl} className="text-white hover:text-[#F5FF25] font-bold hover:underline">
-                    {OFFICIAL_ENTITY.websiteUrl}
-                  </a>
-                </p>
-                <p className="text-neutral-300">
-                  <span className="text-[#F5FF25] font-black">Rating Google Maps:</span> {OFFICIAL_ENTITY.ratingValue}/5.0 dari {OFFICIAL_ENTITY.reviewCount}+ ulasan pelanggan terverifikasi
-                </p>
-
-                {/* Google Maps Button */}
-                <div className="pt-2">
-                  <a
-                    href={OFFICIAL_ENTITY.googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5FF25] text-[#141414] font-black text-xs border-2 border-[#141414] shadow-[3px_3px_0px_#fff] hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer group"
-                  >
-                    <span>Lihat Lokasi di Google Maps</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#141414] stroke-[3] group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-                  </a>
+                  <span className="text-neutral-600" aria-hidden="true">•</span>
+                  <span className="text-neutral-300">
+                    Google Maps: <strong className="text-white">{OFFICIAL_ENTITY.ratingValue}/5</strong> dari {OFFICIAL_ENTITY.reviewCount} ulasan
+                  </span>
                 </div>
               </address>
             </div>
 
-            {/* Col 2: Navigation Links */}
-            <div>
+            {/* Tengah: Navigasi Halaman */}
+            <div className="md:col-span-3">
               <h3 className="text-xs font-black uppercase text-[#F5FF25] tracking-widest mb-4">Navigasi Halaman</h3>
               <ul className="space-y-2 text-xs font-bold text-neutral-300">
                 <li><button type="button" onClick={() => navigateTo('home')} className="hover:text-[#F5FF25] transition-colors cursor-pointer">Beranda</button></li>
@@ -3793,8 +3685,8 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Col 3: 4 Produk Utama */}
-            <div>
+            {/* Kanan: 4 Produk Utama */}
+            <div className="md:col-span-3">
               <h3 className="text-xs font-black uppercase text-[#F5FF25] tracking-widest mb-4">4 Produk Utama</h3>
               <ul className="space-y-2 text-xs font-bold text-neutral-300">
                 <li>Gelang Karet / Rubber Wristband PVC</li>
@@ -3804,6 +3696,31 @@ export default function App() {
               </ul>
             </div>
 
+          </div>
+
+          {/* Baris Peta Google Maps Ringkas */}
+          <div className="py-7 border-b border-neutral-800">
+            <div className="w-full h-[200px] md:h-[240px] rounded-2xl overflow-hidden bg-neutral-800">
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.3859608642647!2d107.64039567454093!3d-6.9637143681813445!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e654398cd777%3A0xa1a2f55a88bcb241!2sBdgMerch%20%7C%20Vendor%20%2F%20Tempat%20produksi%20Gelang%20Karet%2C%20Gantungan%20Kunci%20Karet!5e0!3m2!1sid!2sid!4v1798701519661!5m2!1sid!2sid"
+                title="Peta Lokasi Bandung Merchandise (bdgmerch)"
+                className="w-full h-full border-0 block"
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            </div>
+            <div className="mt-2.5 flex justify-end">
+              <a
+                href={OFFICIAL_ENTITY.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-300 hover:text-[#F5FF25] hover:underline transition-colors"
+              >
+                <span>Buka di Google Maps</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </div>
           </div>
 
           {/* Bottom copyright */}

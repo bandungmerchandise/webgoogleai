@@ -1,7 +1,6 @@
 import React from 'react';
-import { ChevronDown, MessageSquare } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { FaqItem } from '../types';
-import { OFFICIAL_ENTITY } from '../data/initialData';
 
 interface GeoFaqSectionProps {
   faqs: FaqItem[];
@@ -98,7 +97,7 @@ export const GeoFaqSection: React.FC<GeoFaqSectionProps> = ({
         </p>
       </div>
 
-      <div className="space-y-4 mb-10">
+      <div className="space-y-4">
         {faqs.map((faq, idx) => {
           const isOpen = openIndex === idx;
           const panelId = `${sectionId}-answer-${faq.id || idx}`;
@@ -144,36 +143,6 @@ export const GeoFaqSection: React.FC<GeoFaqSectionProps> = ({
             </article>
           );
         })}
-      </div>
-
-      {/* Contact & Service Rule Reminder */}
-      <div className="bg-[#141414] text-white rounded-3xl p-7 sm:p-8 border-2 border-[#141414] text-center shadow-[6px_6px_0px_#F5FF25]">
-        <h3 className="text-xl sm:text-2xl font-black uppercase mb-2 text-[#F5FF25]">
-          Konsultasi Desain & Pemesanan
-        </h3>
-        <p className="text-xs sm:text-sm text-neutral-200 font-medium mb-2 max-w-2xl mx-auto">
-          {OFFICIAL_ENTITY.operatingHoursText}
-        </p>
-        <p className="text-xs text-neutral-300 font-medium mb-6 max-w-2xl mx-auto">
-          {OFFICIAL_ENTITY.serviceModelRule}
-        </p>
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-[#F5FF25] text-[#141414] font-black px-7 py-3.5 rounded-full border-2 border-[#141414] shadow-[3px_3px_0px_#fff] hover:translate-y-0.5 hover:shadow-none transition-all text-xs uppercase inline-flex items-center gap-2"
-          >
-            <MessageSquare className="w-4 h-4" aria-hidden="true" />
-            <span>WhatsApp {OFFICIAL_ENTITY.phoneDisplay}</span>
-          </a>
-          <a
-            href={`mailto:${OFFICIAL_ENTITY.email}`}
-            className="bg-transparent text-white font-bold px-6 py-3.5 rounded-full border-2 border-neutral-600 hover:border-[#F5FF25] hover:text-[#F5FF25] transition-all text-xs inline-flex items-center gap-2"
-          >
-            <span>{OFFICIAL_ENTITY.email}</span>
-          </a>
-        </div>
       </div>
     </section>
   );

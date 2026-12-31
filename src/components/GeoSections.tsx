@@ -2,10 +2,6 @@ import React from 'react';
 import {
   ArrowRight,
   Building2,
-  CalendarClock,
-  ExternalLink,
-  Mail,
-  MapPin,
   MessageSquare,
   ShieldCheck,
   Video
@@ -262,57 +258,28 @@ export const OrderAndServiceModelSection: React.FC<{
           </ol>
         </div>
 
-        {/* Right: Official Service Model & Contact Card */}
-        <aside className="lg:col-span-5 bg-[#141414] text-white border-2 border-[#141414] rounded-2xl p-6 shadow-[5px_5px_0px_#F5FF25] space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5FF25] text-[#141414] text-[11px] font-black uppercase tracking-wider">
-            <Video className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Aturan Model Layanan</span>
-          </div>
+        {/* Right: Minimalist Service Rule Card */}
+        <aside className="lg:col-span-5 bg-[#141414] text-white border-2 border-[#141414] rounded-2xl p-6 sm:p-7 shadow-[5px_5px_0px_#F5FF25] flex flex-col justify-between gap-5">
+          <div className="space-y-3">
+            <h3 className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-[#F5FF25] text-[#141414]">
+              <Video className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Aturan Layanan</span>
+            </h3>
 
-          <p className="text-sm text-white font-semibold leading-relaxed">
-            {OFFICIAL_ENTITY.serviceModelRule}
-          </p>
-
-          <div className="border-t border-neutral-700 pt-4 space-y-3 text-xs text-neutral-200">
-            <p className="flex items-start gap-2.5 leading-relaxed">
-              <MapPin className="w-4 h-4 text-[#F5FF25] shrink-0 mt-0.5" aria-hidden="true" />
-              <span>{OFFICIAL_ENTITY.fullAddress}</span>
-            </p>
-            <p className="flex items-start gap-2.5 leading-relaxed">
-              <CalendarClock className="w-4 h-4 text-[#F5FF25] shrink-0 mt-0.5" aria-hidden="true" />
-              <span>{OFFICIAL_ENTITY.operatingHoursText}</span>
-            </p>
-            <p className="flex items-center gap-2.5">
-              <Mail className="w-4 h-4 text-[#F5FF25] shrink-0" aria-hidden="true" />
-              <a
-                href={`mailto:${OFFICIAL_ENTITY.email}`}
-                className="text-[#F5FF25] font-bold hover:underline"
-              >
-                {OFFICIAL_ENTITY.email}
-              </a>
+            <p className="text-sm sm:text-base text-white font-semibold leading-relaxed">
+              Layanan online-first. Kunjungan langsung wajib janji temu via WhatsApp, atau meeting via video call/luar lokasi.
             </p>
           </div>
 
-          <div className="pt-2 flex flex-col gap-2.5">
-            <a
-              href={getWhatsAppUrl('Halo bdgmerch, saya ingin konsultasi pesanan / membuat janji meeting atau visit.')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full bg-[#F5FF25] text-[#141414] font-black text-xs uppercase py-3 px-4 rounded-xl inline-flex items-center justify-center gap-2 hover:bg-yellow-200 transition-colors"
-            >
-              <MessageSquare className="w-4 h-4" aria-hidden="true" />
-              <span>WhatsApp {OFFICIAL_ENTITY.phoneDisplay}</span>
-            </a>
-            <a
-              href={OFFICIAL_ENTITY.googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full bg-neutral-900 text-white border border-neutral-700 font-bold text-xs py-2.5 px-4 rounded-xl inline-flex items-center justify-center gap-2 hover:border-[#F5FF25] hover:text-[#F5FF25] transition-colors"
-            >
-              <span>Buka Lokasi di Google Maps ({OFFICIAL_ENTITY.ratingValue}/5.0)</span>
-              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
-          </div>
+          <a
+            href={getWhatsAppUrl('Halo bdgmerch, saya ingin konsultasi pesanan / membuat janji meeting atau visit.')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full bg-[#F5FF25] text-[#141414] font-black text-xs uppercase py-3.5 px-5 rounded-xl inline-flex items-center justify-center gap-2 hover:bg-yellow-200 transition-colors"
+          >
+            <MessageSquare className="w-4 h-4" aria-hidden="true" />
+            <span>WHATSAPP {OFFICIAL_ENTITY.phoneDisplay}</span>
+          </a>
         </aside>
       </div>
     </div>
